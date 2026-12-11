@@ -1,0 +1,474 @@
+@import "tailwindcss";
+
+/*
+ * Jernih: bahasa visual "lembar peta survei".
+ * Setiap tinta punya satu tugas tetap di seluruh layar:
+ *   hutan  = cangkang (header, navigasi aktif)
+ *   air    = semua yang bisa diklik
+ *   kontur = garis bantu & ornamen kontur
+ *   sawah  = sorotan / pilihan
+ *   merah  = HANYA bendera merah
+ */
+:root {
+  --paper: #f2f5f0;
+  --surface: #ffffff;
+  --surface-2: #e7ede5;
+  --surface-3: #dbe4d9;
+  --ink: #142420;
+  --ink-2: #43544d;
+  --ink-3: #5f6f68;
+  --line: #d2dbd0;
+  --line-strong: #b7c4b5;
+
+  --forest: #1b4636;
+  --forest-2: #24594a;
+  --forest-ink: #e9f1ea;
+  --forest-ink-2: #b9cfc2;
+
+  --water: #1f63a8;
+  --water-hover: #174f88;
+  --water-tint: #e4eef7;
+
+  --contour: #a87443;
+  --contour-ink: #7a5130;
+  --contour-tint: #f3ebe1;
+
+  --sawah: #c9d870;
+  --sawah-tint: #eef3d3;
+
+  --flag: #b4232f;
+  --flag-tint: #fbe9ea;
+  --warn: #93600d;
+  --warn-tint: #f8eed9;
+  --ok: #23714a;
+  --ok-tint: #e2f1e7;
+
+  /* hijau hutan untuk teks/pilihan aktif di atas permukaan (terang di tema gelap) */
+  --hutan: #1b4636;
+  --on-hutan: #ffffff;
+  /* teks di atas tombol berwarna */
+  --on-water: #ffffff;
+  --on-flag: #ffffff;
+  color-scheme: light;
+
+  /* seri data: urutan tetap, lolos uji buta warna */
+  --seri-1: #2069b5;
+  --seri-2: #c46b1e;
+  --seri-3: #0e8c72;
+  --seri-4: #9150b5;
+  --seri-5: #5e8a16;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-1: 0 1px 2px rgb(20 36 32 / 0.06), 0 2px 6px rgb(20 36 32 / 0.05);
+  --shadow-2: 0 2px 4px rgb(20 36 32 / 0.06), 0 10px 28px rgb(20 36 32 / 0.1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tema gelap: dipilih warga lewat panel "Tampilan" (atau mengikuti HP) */
+html[data-tema="gelap"] {
+  color-scheme: dark;
+  --paper: #0e1916;
+  --surface: #15221e;
+  --surface-2: #1c2b26;
+  --surface-3: #24352f;
+  --ink: #e7efea;
+  --ink-2: #b6c5be;
+  --ink-3: #93a59d;
+  --line: #2a3b35;
+  --line-strong: #3c5047;
+  --forest: #102e24;
+  --forest-2: #1a4234;
+  --water: #79b3ee;
+  --water-hover: #9ac6f3;
+  --water-tint: #16293b;
+  --on-water: #08182a;
+  --hutan: #8fd1ac;
+  --on-hutan: #0b1f17;
+  --contour: #c7935f;
+  --contour-ink: #dcae80;
+  --contour-tint: #2a221a;
+  --sawah-tint: #2a3115;
+  --flag: #ff858c;
+  --flag-tint: #3b1a1e;
+  --on-flag: #1d0709;
+  --warn: #e6b456;
+  --warn-tint: #33290f;
+  --ok: #67d39b;
+  --ok-tint: #12301f;
+  --seri-1: #5b9be0;
+  --seri-2: #db8a45;
+  --seri-3: #2fb393;
+  --seri-4: #b07fd3;
+  --seri-5: #8cb543;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
+}
+
+/*
+ * Mode ramah buta warna: merah-hijau diganti pasangan jingga-biru kehijauan
+ * (palet Okabe-Ito) yang tetap terbedakan pada protanopia, deuteranopia, dan
+ * tritanopia. Status selalu disertai ikon dan teks, tidak hanya warna.
+ */
+html[data-warna="buta-warna"] {
+  --flag: #b84a00;
+  --flag-tint: #fbeadf;
+  --ok: #00708f;
+  --ok-tint: #dff0f5;
+  --warn: #6b4ca6;
+  --warn-tint: #eee8f7;
+}
+html[data-tema="gelap"][data-warna="buta-warna"] {
+  --flag: #ff9d5c;
+  --flag-tint: #3a2312;
+  --ok: #5cc6e6;
+  --ok-tint: #0f2a33;
+  --warn: #c3a8f0;
+  --warn-tint: #2a2140;
+}
+
+/* Kontras tinggi: teks hitam pekat di atas putih (atau sebaliknya), hiasan disembunyikan */
+html[data-kontras="tinggi"] {
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eeeeee;
+  --surface-3: #e0e0e0;
+  --ink: #000000;
+  --ink-2: #111111;
+  --ink-3: #2b2b2b;
+  --line: #6b6b6b;
+  --line-strong: #000000;
+  --hutan: #00331f;
+  --water: #00439c;
+  --water-hover: #002f6e;
+  --water-tint: #e3ecfa;
+  --contour-ink: #5a3510;
+  --flag: #a00010;
+  --ok: #00552a;
+  --warn: #6b4100;
+}
+html[data-kontras="tinggi"][data-tema="gelap"] {
+  --paper: #000000;
+  --surface: #000000;
+  --surface-2: #1a1a1a;
+  --surface-3: #262626;
+  --ink: #ffffff;
+  --ink-2: #f2f2f2;
+  --ink-3: #dddddd;
+  --line: #9a9a9a;
+  --line-strong: #ffffff;
+  --forest: #000000;
+  --forest-2: #1f1f1f;
+  --water: #a8d4ff;
+  --water-hover: #cfe7ff;
+  --water-tint: #0b2036;
+  --on-water: #000000;
+  --hutan: #b4f5cf;
+  --on-hutan: #000000;
+  --contour-ink: #f0c896;
+  --flag: #ff9ea4;
+  --ok: #8ff0bb;
+  --warn: #ffd27a;
+}
+html[data-kontras="tinggi"] .kontur,
+html[data-kontras="tinggi"] .kontur-pita {
+  display: none;
+}
+html[data-kontras="tinggi"] :focus-visible {
+  outline-width: 4px;
+}
+
+@theme inline {
+  --color-on-water: var(--on-water);
+  --color-hutan: var(--hutan);
+  --color-on-hutan: var(--on-hutan);
+  --color-on-flag: var(--on-flag);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-forest: var(--forest);
+  --color-forest-2: var(--forest-2);
+  --color-forest-ink: var(--forest-ink);
+  --color-forest-ink-2: var(--forest-ink-2);
+  --color-water: var(--water);
+  --color-water-hover: var(--water-hover);
+  --color-water-tint: var(--water-tint);
+  --color-contour: var(--contour);
+  --color-contour-ink: var(--contour-ink);
+  --color-contour-tint: var(--contour-tint);
+  --color-sawah: var(--sawah);
+  --color-sawah-tint: var(--sawah-tint);
+  --color-flag: var(--flag);
+  --color-flag-tint: var(--flag-tint);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-ok: var(--ok);
+  --color-ok-tint: var(--ok-tint);
+  --color-seri-1: var(--seri-1);
+  --color-seri-2: var(--seri-2);
+  --color-seri-3: var(--seri-3);
+  --color-seri-4: var(--seri-4);
+  --color-seri-5: var(--seri-5);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-display: var(--font-spectral), Georgia, serif;
+  --radius-card: var(--radius);
+  --shadow-card: var(--shadow-1);
+  --shadow-pop: var(--shadow-2);
+}
+
+/* Huruf besar: dipilih warga lewat tombol "Aa" */
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+html[data-huruf="besar"] {
+  font-size: 118.75%;
+}
+html[data-huruf="sangat-besar"] {
+  font-size: 137.5%;
+}
+
+/* Jarak lega (WCAG 1.4.12): membantu penyandang disleksia & penglihatan lemah */
+html[data-jarak="lega"] body,
+html[data-jarak="lega"] body :where(p, li, dd, dt, label, span, a, button, input, textarea, td, th, h1, h2, h3, h4) {
+  line-height: 1.8 !important;
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.16em !important;
+}
+html[data-jarak="lega"] p {
+  margin-bottom: 0.6em;
+}
+
+/* Garis bawah tautan: tautan tidak hanya dibedakan lewat warna */
+html[data-tautan="garis"] a:not([class*="bg-"]) {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 0.2em;
+}
+
+/* Matikan animasi: dipilih sendiri, atau mengikuti pengaturan HP */
+html[data-gerak="kurang"] *,
+html[data-gerak="kurang"] *::before,
+html[data-gerak="kurang"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+/* tidak pernah ada geser ke samping di layar sempit */
+html,
+body {
+  overflow-x: clip;
+}
+img,
+svg,
+video {
+  max-width: 100%;
+}
+/* penanda peta berada di wadah 0 px; batas lebar di atas akan menyusutkannya */
+.leaflet-container svg,
+.leaflet-container img {
+  max-width: none;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--sawah);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--water);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+/* Judul halaman dan bagian memakai serif peta; teks isi tetap Atkinson (paling mudah dibaca). */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* angka selalu tabular agar kolom rupiah sejajar */
+.angka {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* label tempat bergaya peta: huruf kapital renggang */
+.label-peta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* latar garis kontur: SVG dipakai sebagai mask, warnanya dari background-color */
+.kontur {
+  background-color: currentColor;
+  -webkit-mask: url("/kontur-lebar.svg") center / cover no-repeat;
+  mask: url("/kontur-lebar.svg") center / cover no-repeat;
+  pointer-events: none;
+}
+.kontur-pita {
+  background-color: currentColor;
+  -webkit-mask: url("/kontur-pita.svg") center / cover no-repeat;
+  mask: url("/kontur-pita.svg") center / cover no-repeat;
+  pointer-events: none;
+}
+
+/* Latar login: lapisan kontur bergeser pelan mengikuti kursor (lihat latar-kontur.tsx) */
+.latar-kontur .lapis {
+  position: absolute;
+  inset: -24px;
+  transform: translate3d(calc(var(--gx, 0) * var(--d)), calc(var(--gy, 0) * var(--d)), 0);
+  will-change: transform;
+}
+.latar-kontur .sorot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 40%), color-mix(in oklab, var(--sawah) 16%, transparent), transparent 70%);
+}
+html[data-kontras="tinggi"] .latar-kontur {
+  display: none;
+}
+
+/* Skeleton */
+.kerangka {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: kilau 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes kilau {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes muncul {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.muncul {
+  animation: muncul 320ms var(--ease-out) both;
+}
+
+/* Leaflet: ikut tema */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background: var(--surface-2) !important;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-2) !important;
+}
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-size: 0.875rem !important;
+  line-height: 1.45 !important;
+}
+.leaflet-control-attribution {
+  font-size: 10px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mode warna tinggi (forced colors) */
+@media (forced-colors: active) {
+  .kontur,
+  .kontur-pita {
+    display: none;
+  }
+}
+
+/* Cetak: hanya isi halaman, tanpa navigasi dan hiasan; tautan ditulis alamatnya */
+@media print {
+  header.sticky,
+  footer,
+  nav[aria-label="Menu bawah"],
+  .cetak-sembunyi,
+  .kontur,
+  .kontur-pita,
+  .latar-kontur,
+  .leaflet-container,
+  a[href="#isi"],
+  [role="status"].fixed {
+    display: none !important;
+  }
+  html {
+    --paper: #fff;
+    --surface: #fff;
+    --ink: #000;
+    --ink-2: #222;
+    --ink-3: #444;
+    font-size: 11pt;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  [role="tabpanel"][hidden] {
+    display: block !important;
+  }
+  section,
+  li,
+  .rounded-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  main::after {
+    content: "Dicetak dari Jernih (data simulasi). Data terbaru selalu ada di halaman daring.";
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 9pt;
+    color: #444;
+  }
+}

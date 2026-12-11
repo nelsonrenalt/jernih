@@ -1,0 +1,354 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Moon, Sun, Accessibility, Check, X, Volume2, Square } from "lucide-react";
+
+/*
+ * Pilihan tampilan & aksesibilitas disimpan di perangkat warga (localStorage)
+ * dan diterapkan sebagai atribut di <html>. Skrip di layout menerapkannya
+ * sebelum halaman tampil agar tidak berkedip.
+ */
+type Pilihan = {
+  huruf: "biasa" | "besar" | "sangat-besar";
+  tema: "terang" | "gelap" | "otomatis";
+  warna: "biasa" | "buta-warna";
+  kontras: "biasa" | "tinggi";
+  jarak: "biasa" | "lega";
+  tautan: "biasa" | "garis";
+  gerak: "biasa" | "kurang";
+};
+type Kunci = keyof Pilihan;
+const BAWAAN: Pilihan = { huruf: "biasa", tema: "otomatis", warna: "biasa", kontras: "biasa", jarak: "biasa", tautan: "biasa", gerak: "biasa" };
+const SAH: { [K in Kunci]: Pilihan[K][] } = {
+  huruf: ["biasa", "besar", "sangat-besar"],
+  tema: ["terang", "gelap", "otomatis"],
+  warna: ["biasa", "buta-warna"],
+  kontras: ["biasa", "tinggi"],
+  jarak: ["biasa", "lega"],
+  tautan: ["biasa", "garis"],
+  gerak: ["biasa", "kurang"],
+};
+const PERISTIWA = "jernih-tampilan";
+
+function baca(): Pilihan {
+  const p = { ...BAWAAN };
+  try {
+    for (const k of Object.keys(SAH) as Kunci[]) {
+      const v = localStorage.getItem(`jernih-${k}`);
+      if (v && (SAH[k] as string[]).includes(v)) (p as Record<Kunci, string>)[k] = v;
+    }
+  } catch {}
+  return p;
+}
+
+function terapkan(p: Pilihan) {
+  const el = document.documentElement;
+  const gelap = p.tema === "gelap" || (p.tema === "otomatis" && matchMedia("(prefers-color-scheme: dark)").matches);
+  el.dataset.tema = gelap ? "gelap" : "terang";
+  for (const k of ["huruf", "warna", "kontras", "jarak", "tautan", "gerak"] as const) {
+    if (p[k] === "biasa") delete el.dataset[k];
+    else el.dataset[k] = p[k];
+  }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", gelap ? "#102e24" : "#1b4636");
+}
+
+function simpan<K extends Kunci>(kunci: K, nilai: Pilihan[K]) {
+  try {
+    localStorage.setItem(`jernih-${kunci}`, nilai);
+  } catch {}
+  terapkan(baca());
+  window.dispatchEvent(new Event(PERISTIWA));
+}
+
+function kembalikanSemua() {
+  try {
+    for (const k of Object.keys(SAH)) localStorage.removeItem(`jernih-${k}`);
+  } catch {}
+  terapkan(baca());
+  window.dispatchEvent(new Event(PERISTIWA));
+}
+
+let cacheKunci = "";
+let cacheNilai: Pilihan = BAWAAN;
+function ambil(): Pilihan {
+  const p = baca();
+  const k = JSON.stringify(p) + document.documentElement.dataset.tema;
+  if (k !== cacheKunci) {
+    cacheKunci = k;
+    cacheNilai = p;
+  }
+  return cacheNilai;
+}
+function langgan(cb: () => void) {
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  const ubah = () => {
+    terapkan(baca());
+    cb();
+  };
+  window.addEventListener(PERISTIWA, cb);
+  window.addEventListener("storage", ubah);
+  mq.addEventListener("change", ubah);
+  return () => {
+    window.removeEventListener(PERISTIWA, cb);
+    window.removeEventListener("storage", ubah);
+    mq.removeEventListener("change", ubah);
+  };
+}
+const usePilihan = () => useSyncExternalStore(langgan, ambil, () => BAWAAN);
+const useGelap = () => {
+  usePilihan();
+  return useSyncExternalStore(langgan, () => document.documentElement.dataset.tema === "gelap", () => false);
+};
+
+/* ------------------------------------------------------------------------ */
+/* Bacakan halaman: suara bahasa Indonesia dari browser (tanpa server)       */
+/* ------------------------------------------------------------------------ */
+let sedangBicara = false;
+const pendengar = new Set<() => void>();
+const kabari = () => pendengar.forEach((f) => f());
+const tanpaLangganan = () => () => {};
+
+function hentikanBacaan() {
+  window.speechSynthesis?.cancel();
+  sedangBicara = false;
+  kabari();
+}
+
+function bacakanHalaman(kecepatan: number) {
+  const s = window.speechSynthesis;
+  if (!s) return;
+  s.cancel();
+  const isi = document.getElementById("isi");
+  if (!isi) return;
+  const klon = isi.cloneNode(true) as HTMLElement;
+  klon.querySelectorAll("[aria-hidden='true'], .sr-only-baca-lewati, script, style, svg, .leaflet-container").forEach((n) => n.remove());
+  const teks = (klon.innerText || klon.textContent || "").replace(/\s+/g, " ").trim();
+  // dipecah per kalimat: Chrome memotong ucapan yang terlalu panjang
+  const kalimat = teks.match(/[^.!?]+[.!?]*/g)?.map((k) => k.trim()).filter(Boolean) ?? [];
+  const suara = s.getVoices().find((v) => v.lang.toLowerCase().startsWith("id"));
+  kalimat.forEach((k, i) => {
+    const u = new SpeechSynthesisUtterance(k.replace(/Rp/g, "rupiah "));
+    u.lang = "id-ID";
+    u.rate = kecepatan;
+    if (suara) u.voice = suara;
+    if (i === kalimat.length - 1) u.onend = () => hentikanBacaan();
+    s.speak(u);
+  });
+  sedangBicara = kalimat.length > 0;
+  kabari();
+}
+
+function useBicara() {
+  return useSyncExternalStore(
+    (cb) => {
+      pendengar.add(cb);
+      return () => pendengar.delete(cb);
+    },
+    () => sedangBicara,
+    () => false,
+  );
+}
+
+/** Pita kecil di bawah layar selama halaman dibacakan, agar mudah dihentikan. */
+export function PitaBacaan() {
+  const bicara = useBicara();
+  if (!bicara) return null;
+  return (
+    <div role="status" className="fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
+      <div className="flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-4 pr-2 shadow-pop">
+        <Volume2 className="size-5 text-water" aria-hidden />
+        <span className="font-semibold">Sedang membacakan halaman</span>
+        <button type="button" onClick={hentikanBacaan} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-water px-4 text-sm font-semibold text-on-water">
+          <Square className="size-3.5" aria-hidden /> Berhenti
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+
+/** Tombol satu klik untuk berganti tema terang/gelap. */
+export function TombolTema() {
+  const gelap = useGelap();
+  return (
+    <button
+      type="button"
+      onClick={() => simpan("tema", gelap ? "terang" : "gelap")}
+      aria-pressed={gelap}
+      title={gelap ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
+      className="inline-flex size-10 items-center justify-center rounded-md text-forest-ink transition-colors hover:bg-forest-2"
+    >
+      {gelap ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
+      <span className="sr-only">{gelap ? "Tema gelap aktif. Ganti ke tema terang" : "Ganti ke tema gelap"}</span>
+    </button>
+  );
+}
+
+function Segmen<T extends string>({ label, bantuan, nilai, pilihan, onPilih }: { label: string; bantuan?: string; nilai: T; pilihan: [T, string][]; onPilih: (v: T) => void }) {
+  const id = useId();
+  return (
+    <div role="radiogroup" aria-labelledby={id}>
+      <p id={id} className="font-semibold text-ink">{label}</p>
+      {bantuan && <p className="text-sm text-ink-3">{bantuan}</p>}
+      <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${pilihan.length}, minmax(0, 1fr))` }}>
+        {pilihan.map(([v, teks]) => {
+          const on = v === nilai;
+          return (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onPilih(v)}
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-2 text-sm font-semibold transition-colors ${
+                on ? "border-water bg-water-tint text-ink ring-1 ring-water" : "border-line-strong bg-surface text-ink-2 hover:border-water hover:text-ink"
+              }`}
+            >
+              {on && <Check className="size-4 shrink-0 text-water" aria-hidden />}
+              {teks}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Saklar({ label, bantuan, nyala, onUbah }: { label: string; bantuan: string; nyala: boolean; onUbah: (v: boolean) => void }) {
+  const id = useId();
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div>
+        <p id={id} className="font-semibold text-ink">{label}</p>
+        <p className="text-sm text-ink-3">{bantuan}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={nyala}
+        aria-labelledby={id}
+        onClick={() => onUbah(!nyala)}
+        className={`relative mt-0.5 inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors ${nyala ? "border-water bg-water" : "border-line-strong bg-surface-2"}`}
+      >
+        <span className={`inline-block size-6 rounded-full bg-surface shadow-card transition-transform ${nyala ? "translate-x-6" : "translate-x-0.5"}`} />
+        <span className="sr-only">{nyala ? "Nyala" : "Mati"}</span>
+      </button>
+    </div>
+  );
+}
+
+function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
+  return (
+    <section className="space-y-4 border-t border-line pt-4 first:border-0 first:pt-0">
+      <h3 className="label-peta text-contour-ink">{judul}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Panel "Tampilan": ukuran huruf, tema, warna, dan bantuan untuk kebutuhan khusus. */
+export function PanelTampilan() {
+  const p = usePilihan();
+  const bicara = useBicara();
+  const bisaSuara = useSyncExternalStore(tanpaLangganan, () => "speechSynthesis" in window, () => false);
+  const [kecepatan, setKecepatan] = useState(0.9);
+  const [buka, setBuka] = useState(false);
+  const akar = useRef<HTMLDivElement>(null);
+  const tombolRef = useRef<HTMLButtonElement>(null);
+  const idPanel = useId();
+
+  useEffect(() => {
+    if (!buka) return;
+    const klik = (e: MouseEvent) => {
+      if (!akar.current?.contains(e.target as Node)) setBuka(false);
+    };
+    const tombol = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setBuka(false);
+        tombolRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", klik);
+    document.addEventListener("keydown", tombol);
+    return () => {
+      document.removeEventListener("mousedown", klik);
+      document.removeEventListener("keydown", tombol);
+    };
+  }, [buka]);
+
+  const diubah = JSON.stringify({ ...p, tema: "otomatis" }) !== JSON.stringify(BAWAAN) || p.tema !== "otomatis";
+
+  return (
+    <div ref={akar} className="relative">
+      <button
+        ref={tombolRef}
+        type="button"
+        onClick={() => setBuka((b) => !b)}
+        aria-expanded={buka}
+        aria-controls={idPanel}
+        className={`inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-forest-ink transition-colors ${buka ? "bg-forest-2" : "hover:bg-forest-2"}`}
+      >
+        <Accessibility className="size-5" aria-hidden />
+        <span className="hidden lg:inline">Tampilan</span>
+        <span className="sr-only lg:hidden">Atur tampilan dan bantuan aksesibilitas</span>
+      </button>
+      {buka && (
+        <div
+          id={idPanel}
+          role="dialog"
+          aria-label="Atur tampilan dan bantuan"
+          className="muncul fixed inset-x-3 top-[4.5rem] bottom-3 z-50 flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink shadow-pop sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-12 sm:max-h-[calc(100dvh-6rem)] sm:w-[24rem]"
+        >
+          <div className="flex items-center justify-between border-b border-line px-5 py-3">
+            <p className="text-lg font-bold">Atur tampilan</p>
+            <button type="button" onClick={() => setBuka(false)} className="grid size-10 place-items-center rounded-md text-ink-2 hover:bg-surface-2" aria-label="Tutup">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+            {bisaSuara && (
+              <Bagian judul="Suara">
+                <button
+                  type="button"
+                  onClick={() => (bicara ? hentikanBacaan() : bacakanHalaman(kecepatan))}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-water px-4 font-semibold text-on-water"
+                >
+                  {bicara ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
+                  {bicara ? "Berhenti membacakan" : "Bacakan halaman ini"}
+                </button>
+                <Segmen
+                  label="Kecepatan suara"
+                  nilai={String(kecepatan)}
+                  pilihan={[["0.7", "Pelan"], ["0.9", "Sedang"], ["1.15", "Cepat"]]}
+                  onPilih={(v) => setKecepatan(Number(v))}
+                />
+              </Bagian>
+            )}
+            <Bagian judul="Membaca">
+              <Segmen label="Ukuran huruf" nilai={p.huruf} pilihan={[["biasa", "Biasa"], ["besar", "Besar"], ["sangat-besar", "Sangat besar"]]} onPilih={(v) => simpan("huruf", v)} />
+              <Saklar label="Jarak lebih lega" bantuan="Baris dan huruf lebih renggang. Membantu penyandang disleksia." nyala={p.jarak === "lega"} onUbah={(v) => simpan("jarak", v ? "lega" : "biasa")} />
+              <Saklar label="Garis bawah tautan" bantuan="Semua tautan diberi garis bawah agar mudah dikenali." nyala={p.tautan === "garis"} onUbah={(v) => simpan("tautan", v ? "garis" : "biasa")} />
+            </Bagian>
+            <Bagian judul="Warna">
+              <Segmen label="Tema" nilai={p.tema} pilihan={[["terang", "Terang"], ["gelap", "Gelap"], ["otomatis", "Ikuti HP"]]} onPilih={(v) => simpan("tema", v)} />
+              <Saklar label="Kontras tinggi" bantuan="Teks lebih tegas dan hiasan latar disembunyikan." nyala={p.kontras === "tinggi"} onUbah={(v) => simpan("kontras", v ? "tinggi" : "biasa")} />
+              <Saklar label="Ramah buta warna" bantuan="Merah dan hijau diganti jingga dan biru." nyala={p.warna === "buta-warna"} onUbah={(v) => simpan("warna", v ? "buta-warna" : "biasa")} />
+            </Bagian>
+            <Bagian judul="Gerakan">
+              <Saklar label="Matikan animasi" bantuan="Untuk yang mudah pusing atau sulit fokus." nyala={p.gerak === "kurang"} onUbah={(v) => simpan("gerak", v ? "kurang" : "biasa")} />
+            </Bagian>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+            <p className="text-xs text-ink-3">Tersimpan di perangkat ini.</p>
+            {diubah && (
+              <button type="button" onClick={kembalikanSemua} className="text-sm font-semibold text-water underline">
+                Kembalikan semula
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
