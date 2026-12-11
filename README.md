@@ -4,6 +4,8 @@ Transparansi Dana Desa yang bisa dicek warga.
 
 Jernih menunjukkan ke mana uang desa mengalir, dari APBDes sampai foto bukti di lapangan. Warga bisa mengecek kegiatan langsung di lokasi, bertanya tanpa nama, dan melihat jawaban perangkat desa secara terbuka. Sistem memberi tanda bila ada pola yang janggal, lengkap dengan alasannya.
 
+Aplikasi: https://jernih-azure.vercel.app
+
 Dibuat untuk Web Application Competition Techcomfest 2027, sub-tema Smart Governance, dan mendukung SDG 16 (Perdamaian, Keadilan, dan Kelembagaan yang Tangguh).
 
 > Seluruh desa, nama orang, dan angka di versi ini adalah data simulasi untuk demonstrasi.
