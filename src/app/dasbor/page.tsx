@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Camera, Flag, MessagesSquare, Wallet, LogOut, ExternalLink } from "lucide-react";
 import { wajibPerangkat } from "@/lib/sesi";
 import { dataDasbor } from "@/lib/data";
-import { hariSejak, persen, relatif, rupiahRingkas } from "@/lib/format";
+import { hariSejak, persen, relatif } from "@/lib/format";
 import { CincinSkor } from "@/components/ui/cincin-skor";
 import { LencanaPredikat } from "@/components/ui/lencana";
 import { Kartu } from "@/components/ui/kartu";
@@ -10,6 +10,7 @@ import { TombolResetDemo } from "@/components/dasbor/tombol-reset";
 import { keluar } from "@/lib/aksi/perangkat";
 import { AKUN_DEMO } from "@/lib/demo/data";
 import { supabaseSesi } from "@/lib/supabase/server";
+import { Rp } from "@/components/ui/rp";
 
 export default async function Dasbor() {
   const p = await wajibPerangkat();
@@ -116,12 +117,12 @@ export default async function Dasbor() {
       </section>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line lg:grid-cols-4">
-        {[
-          ["Uang masuk", rupiahRingkas(d.ringkas.pendapatan.anggaran)],
+        {([
+          ["Uang masuk", <Rp key="rp" nilai={d.ringkas.pendapatan.anggaran} />],
           ["Sudah dipakai", `${persen(d.ringkas.belanja.realisasi, d.ringkas.belanja.anggaran)}%`],
           ["Kegiatan aktif", String(d.kegiatan.filter((k) => k.status === "berjalan").length)],
           ["Diperbarui", relatif(d.ringkas.diperbarui)],
-        ].map(([l, n]) => (
+        ] as [string, React.ReactNode][]).map(([l, n]) => (
           <div key={l} className="bg-surface p-4"><dt className="text-sm text-ink-2">{l}</dt><dd className="angka mt-1 text-xl font-bold">{n}</dd></div>
         ))}
       </dl>

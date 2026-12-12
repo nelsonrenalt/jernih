@@ -17,6 +17,7 @@ import { RincianSkor } from "@/components/desa/rincian-skor";
 import { UtasLaporan } from "@/components/laporan/utas-laporan";
 import { Peta, LegendaPeta } from "@/components/peta/peta";
 import { tombol } from "@/components/ui/tombol";
+import { Rp } from "@/components/ui/rp";
 
 export const revalidate = 300;
 
@@ -100,8 +101,8 @@ export default async function HalamanDetailDesa({ params }: { params: Promise<{ 
           </div>
 
           <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-4">
-            <Angka label="Uang masuk" resmi="Pendapatan" nilai={rupiahRingkas(ringkas.pendapatan.anggaran)} sub={`diterima ${persen(ringkas.pendapatan.realisasi, ringkas.pendapatan.anggaran)}%`} />
-            <Angka label="Sudah dipakai" resmi="Realisasi belanja" nilai={`${pctPakai}%`} sub={`${rupiahRingkas(ringkas.belanja.realisasi)} dari ${rupiahRingkas(ringkas.belanja.anggaran)}`} />
+            <Angka label="Uang masuk" resmi="Pendapatan" nilai={<Rp nilai={ringkas.pendapatan.anggaran} />} sub={`diterima ${persen(ringkas.pendapatan.realisasi, ringkas.pendapatan.anggaran)}%`} />
+            <Angka label="Sudah dipakai" resmi="Realisasi belanja" nilai={`${pctPakai}%`} sub={<><Rp nilai={ringkas.belanja.realisasi} /> dari <Rp nilai={ringkas.belanja.anggaran} /></>} />
             <Angka label="Kegiatan" nilai={String(kegiatan.length)} sub={`${kegiatan.filter((k) => k.status === "selesai").length} selesai`} />
             <Angka
               label="Perlu perhatian"
@@ -124,7 +125,7 @@ export default async function HalamanDetailDesa({ params }: { params: Promise<{ 
                 <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
                   <div className="space-y-6">
                     <Kartu className="p-5 sm:p-6">
-                      <JudulBagian judul="Dari mana uangnya?" keterangan={<>Total {rupiahRingkas(ringkas.pendapatan.anggaran)} <Istilah resmi="Pendapatan desa" /></>} />
+                      <JudulBagian judul="Dari mana uangnya?" keterangan={<>Total <Rp nilai={ringkas.pendapatan.anggaran} /> <Istilah resmi="Pendapatan desa" /></>} />
                       <SumberDana pendapatan={pendapatan} />
                     </Kartu>
                     <Kartu className="p-5 sm:p-6">
@@ -250,7 +251,7 @@ export default async function HalamanDetailDesa({ params }: { params: Promise<{ 
   );
 }
 
-function Angka({ label, resmi, nilai, sub, bendera }: { label: string; resmi?: string; nilai: string; sub: string; bendera?: boolean }) {
+function Angka({ label, resmi, nilai, sub, bendera }: { label: string; resmi?: string; nilai: React.ReactNode; sub: React.ReactNode; bendera?: boolean }) {
   return (
     <div className="bg-surface p-4 sm:p-5">
       <dt className="text-sm text-ink-2">

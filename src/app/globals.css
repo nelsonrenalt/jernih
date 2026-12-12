@@ -683,3 +683,21 @@ html[data-kontras="tinggi"] .stabilo {
   text-transform: uppercase;
   box-shadow: 0 2px 4px rgb(20 36 32 / 0.12), 0 8px 18px -8px rgb(20 36 32 / 0.35);
 }
+
+/* Penulisan rupiah: ringkas (bawaan) atau lengkap, lihat components/ui/rp.tsx */
+.rp-lengkap {
+  display: none;
+}
+html[data-angka="lengkap"] .rp-ringkas {
+  display: none;
+}
+html[data-angka="lengkap"] .rp-lengkap {
+  display: inline;
+}
+
+/* Hemat kuota: hiasan bergerak ikut berhenti (hemat baterai di HP) */
+html[data-hemat="ya"] .latar-kontur *,
+html[data-hemat="ya"] .latar-kontur *::after,
+html[data-hemat="ya"] .pita-jalan {
+  animation-play-state: paused !important;
+}

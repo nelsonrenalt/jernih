@@ -1,6 +1,7 @@
 import { SUMBER } from "@/lib/istilah";
-import { persen, rupiah, rupiahRingkas } from "@/lib/format";
+import { persen, rupiah } from "@/lib/format";
 import type { Anggaran } from "@/lib/types";
+import { Rp } from "@/components/ui/rp";
 
 const WARNA_SUMBER: Record<string, string> = {
   dd: "var(--seri-1)",
@@ -41,7 +42,7 @@ export function SumberDana({ pendapatan }: { pendapatan: Anggaran[] }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-semibold">{SUMBER[p.kategori]?.nama ?? p.uraian}</span>
-                <span className="angka shrink-0 whitespace-nowrap font-semibold">{rupiahRingkas(p.anggaran)}</span>
+                <span className="angka shrink-0 whitespace-nowrap font-semibold"><Rp nilai={p.anggaran} /></span>
               </div>
               <p className="text-sm text-ink-3">
                 {SUMBER[p.kategori]?.jelas} · {persen(p.anggaran, total)}%

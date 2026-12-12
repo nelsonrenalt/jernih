@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Camera, Flag, MessageSquareText, ShieldCheck, Landmark, Users } from "lucide-react";
 import { daftarDesa, detailDesa } from "@/lib/data";
-import { rupiahRingkas, persen } from "@/lib/format";
+import { persen } from "@/lib/format";
 import { CincinSkor } from "@/components/ui/cincin-skor";
 import { LabelSimulasi, LencanaBendera, LencanaPredikat } from "@/components/ui/lencana";
 import { DuaBilah } from "@/components/ui/dua-bilah";
@@ -14,6 +14,7 @@ import { AngkaHitung } from "@/components/gerak/angka-hitung";
 import { Ungkap } from "@/components/gerak/ungkap";
 import { Magnet } from "@/components/gerak/magnet";
 import { PitaFakta } from "@/components/gerak/pita-fakta";
+import { Rp } from "@/components/ui/rp";
 
 export const revalidate = 300;
 
@@ -73,7 +74,7 @@ export default async function Beranda() {
                 <dl className="mt-5 grid grid-cols-2 gap-3 border-y border-line py-4">
                   <div>
                     <dt className="text-sm text-ink-2">Uang masuk tahun ini</dt>
-                    <dd className="angka mt-0.5 text-xl font-bold">{rupiahRingkas(contoh.pendapatan.anggaran)}</dd>
+                    <dd className="angka mt-0.5 text-xl font-bold"><Rp nilai={contoh.pendapatan.anggaran} /></dd>
                   </div>
                   <div>
                     <dt className="text-sm text-ink-2">Sudah dipakai</dt>
@@ -187,7 +188,7 @@ export default async function Beranda() {
           <div>
             <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-[2.6rem]">Desa yang sudah terbuka</h2>
             <p className="mt-2 text-ink-2">
-              {semua.length} desa · {rupiahRingkas(totalDana)} dana dipantau · {totalBendera} kegiatan perlu perhatian
+              {semua.length} desa · <Rp nilai={totalDana} /> dana dipantau · {totalBendera} kegiatan perlu perhatian
             </p>
           </div>
           <Link href="/desa" className={tombol("hantu", "md")}>
@@ -204,7 +205,7 @@ export default async function Beranda() {
                   <p className="text-sm text-ink-2">Kec. {d.desa.kecamatan}</p>
                 </div>
                 <div className="hidden text-right sm:block">
-                  <p className="angka font-semibold">{rupiahRingkas(d.pendapatan.anggaran)}</p>
+                  <p className="angka font-semibold"><Rp nilai={d.pendapatan.anggaran} /></p>
                   <p className="text-sm text-ink-2">dipakai {persen(d.belanja.realisasi, d.belanja.anggaran)}%</p>
                 </div>
                 <LencanaBendera jumlah={d.jumlahBendera} ringkas satuan="kegiatan perlu perhatian" />

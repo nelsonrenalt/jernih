@@ -6,9 +6,10 @@ import { ArrowRight, List, Map as MapIcon, Search, SearchX } from "lucide-react"
 import { CincinSkor } from "@/components/ui/cincin-skor";
 import { LencanaBendera, LencanaPredikat } from "@/components/ui/lencana";
 import { Peta } from "@/components/peta/peta";
-import { rupiahRingkas, relatif } from "@/lib/format";
+import { relatif } from "@/lib/format";
 import type { Skor } from "@/lib/skor";
 import { tombol } from "@/components/ui/tombol";
+import { Rp } from "@/components/ui/rp";
 
 type Baris = {
   slug: string;
@@ -139,7 +140,7 @@ export function DaftarDesa({ data, awal, fokusAwal = false }: { data: Baris[]; a
                 </div>
                 <div className="hidden md:block">
                   <p className="text-sm text-ink-2">Uang masuk</p>
-                  <p className="angka font-semibold">{rupiahRingkas(d.masuk)}</p>
+                  <p className="angka font-semibold"><Rp nilai={d.masuk} /></p>
                 </div>
                 <div className="hidden md:block">
                   <p className="text-sm text-ink-2">Sudah dipakai</p>

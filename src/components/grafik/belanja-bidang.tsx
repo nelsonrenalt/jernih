@@ -1,6 +1,7 @@
 import { BIDANG } from "@/lib/istilah";
-import { persen, rupiah, rupiahRingkas } from "@/lib/format";
+import { persen, rupiah } from "@/lib/format";
 import type { Anggaran } from "@/lib/types";
+import { Rp } from "@/components/ui/rp";
 
 /**
  * Belanja per bidang: batang anggaran (latar) dengan realisasi di dalamnya,
@@ -40,7 +41,7 @@ export function BelanjaBidang({ belanja }: { belanja: Anggaran[] }) {
                       <span className="ml-2 text-sm font-normal text-ink-3">{persen(b.anggaran, total)}% dari belanja</span>
                     </span>
                     <span className="angka text-sm text-ink-2">
-                      <strong className="text-ink">{rupiahRingkas(b.realisasi)}</strong> dari {rupiahRingkas(b.anggaran)}
+                      <strong className="text-ink"><Rp nilai={b.realisasi} /></strong> dari <Rp nilai={b.anggaran} />
                     </span>
                   </div>
                   <div className="relative mt-2 h-4 rounded bg-surface-3" style={{ width: `${(b.anggaran / maks) * 100}%` }}>

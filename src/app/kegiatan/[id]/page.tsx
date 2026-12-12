@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight, Flag, MessageSquarePlus, Camera, Info, CircleCheck, CircleAlert, SearchX, MapPin } from "lucide-react";
 import { detailKegiatan } from "@/lib/data";
 import { BIDANG, JENIS_STANDAR, PENILAIAN } from "@/lib/istilah";
-import { persen, relatif, rupiah, rupiahRingkas, tanggal } from "@/lib/format";
+import { persen, relatif, rupiah, tanggal } from "@/lib/format";
 import { LabelSimulasi, LencanaStatusKegiatan } from "@/components/ui/lencana";
 import { DuaBilah } from "@/components/ui/dua-bilah";
 import { Foto } from "@/components/ui/foto";
@@ -16,6 +16,7 @@ import { UtasLaporan } from "@/components/laporan/utas-laporan";
 import { FormVerifikasi } from "@/components/kegiatan/form-verifikasi";
 import { AnalisisPola } from "@/components/kegiatan/analisis-pola";
 import { tombol } from "@/components/ui/tombol";
+import { Rp } from "@/components/ui/rp";
 
 export const revalidate = 300;
 
@@ -128,7 +129,7 @@ export default async function HalamanKegiatan({ params }: { params: Promise<{ id
                     <p className="text-sm text-ink-3">
                       <time dateTime={c.tanggal}>{tanggal(c.tanggal, true)}</time> · {c.oleh}
                     </p>
-                    <p className="mt-0.5 font-semibold">Kemajuan {c.progres}% · dana keluar {rupiahRingkas(c.dana_cair)}</p>
+                    <p className="mt-0.5 font-semibold">Kemajuan {c.progres}% · dana keluar <Rp nilai={c.dana_cair} /></p>
                     <p className="mt-0.5 text-ink-2">{c.catatan}</p>
                     {c.foto && <Foto src={c.foto} alt={`Foto perkembangan ${tanggal(c.tanggal, true)}`} className="mt-3 aspect-[16/10] max-w-lg rounded-md" sizes="(max-width: 768px) 100vw, 520px" />}
                   </li>

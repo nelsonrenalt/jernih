@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ArrowRight, Flag, Users } from "lucide-react";
 import type { KegiatanLengkap } from "@/lib/data";
 import { BIDANG } from "@/lib/istilah";
-import { rupiahRingkas, relatif } from "@/lib/format";
+import { relatif } from "@/lib/format";
 import { Foto } from "@/components/ui/foto";
 import { LencanaStatusKegiatan } from "@/components/ui/lencana";
 import { DuaBilah } from "@/components/ui/dua-bilah";
 import { TitikLokasi } from "@/components/ui/titik";
+import { Rp } from "@/components/ui/rp";
 
 export function BarisKegiatan({ k }: { k: KegiatanLengkap }) {
   return (
@@ -16,7 +17,7 @@ export function BarisKegiatan({ k }: { k: KegiatanLengkap }) {
         className="group grid gap-4 rounded-card border border-line bg-surface p-4 shadow-card transition-[border-color,box-shadow] hover:border-water/50 hover:shadow-pop sm:grid-cols-[148px_1fr] sm:p-5"
       >
         {k.fotoTerakhir ? (
-          <Foto src={k.fotoTerakhir} alt={`Foto terbaru ${k.nama}`} className="aspect-[4/3] rounded-md sm:aspect-auto sm:h-full sm:min-h-28" sizes="160px" />
+          <Foto src={k.fotoTerakhir} alt={`Foto terbaru ${k.nama}`} className="aspect-[4/3] rounded-md sm:aspect-auto sm:h-full sm:min-h-28" sizes="160px" dalamTautan />
         ) : (
           <div className="grid aspect-[4/3] place-items-center rounded-md border border-dashed border-line-strong bg-paper text-center text-sm text-ink-3 sm:aspect-auto sm:h-full">
             <span className="px-2">Belum ada foto</span>
@@ -32,7 +33,7 @@ export function BarisKegiatan({ k }: { k: KegiatanLengkap }) {
             {k.nama}
           </h3>
           <p className="mt-0.5 text-sm text-ink-2">
-            {k.lokasi} · {rupiahRingkas(k.anggaran)} · kabar terakhir {relatif(k.kabarTerakhir ?? k.updated_at)}
+            {k.lokasi} · <Rp nilai={k.anggaran} /> · kabar terakhir {relatif(k.kabarTerakhir ?? k.updated_at)}
           </p>
           {k.status !== "rencana" && (
             <div className="mt-3 max-w-lg">

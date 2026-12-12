@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { TandaJernih } from "@/components/logo";
-import { PanelTampilan, TombolTema } from "@/components/ui/tampilan";
+import { PanelAksesibilitas, PanelTampilan, TombolTema } from "@/components/ui/tampilan";
 import { MENU, aktif } from "./navigasi";
 
 export function Kepala() {
@@ -44,6 +44,7 @@ export function Kepala() {
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <TombolTema />
           <PanelTampilan />
+          <PanelAksesibilitas />
           <Link
             href={diDasbor ? "/dasbor" : "/masuk"}
             className="tbl tbl-kedua inline-flex h-10 items-center gap-2 rounded-full bg-sawah px-3.5 text-sm font-semibold text-forest transition-[filter,transform] duration-200 hover:brightness-105 active:scale-[0.97]"

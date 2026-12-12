@@ -1,4 +1,5 @@
-import { persen, rupiahRingkas } from "@/lib/format";
+import { persen } from "@/lib/format";
+import { Rp } from "@/components/ui/rp";
 
 type Props = {
   anggaran: number;
@@ -19,7 +20,7 @@ export function DuaBilah({ anggaran, danaCair, progres, ringkas = false }: Props
       <Bilah
         label="Uang sudah keluar"
         nilai={pctUang}
-        keterangan={ringkas ? `${pctUang}%` : `${pctUang}% · ${rupiahRingkas(danaCair)} dari ${rupiahRingkas(anggaran)}`}
+        keterangan={ringkas ? `${pctUang}%` : <>{pctUang}% · <Rp nilai={danaCair} /> dari <Rp nilai={anggaran} /></>}
         warna="var(--contour)"
       />
       <Bilah label="Pekerjaan sudah jadi" nilai={progres} keterangan={`${progres}%`} warna={timpang ? "var(--flag)" : "var(--ok)"} />
@@ -32,7 +33,7 @@ export function DuaBilah({ anggaran, danaCair, progres, ringkas = false }: Props
   );
 }
 
-function Bilah({ label, nilai, keterangan, warna }: { label: string; nilai: number; keterangan: string; warna: string }) {
+function Bilah({ label, nilai, keterangan, warna }: { label: string; nilai: number; keterangan: React.ReactNode; warna: string }) {
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">

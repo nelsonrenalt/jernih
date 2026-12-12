@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Moon, Sun, SlidersHorizontal, Check, X, Volume2, Square } from "lucide-react";
+import { Moon, Sun, SlidersHorizontal, PersonStanding, Check, X, Volume2, Square } from "lucide-react";
 import { tombol } from "./tombol";
 
 /*
@@ -17,9 +17,11 @@ type Pilihan = {
   jarak: "biasa" | "lega";
   tautan: "biasa" | "garis";
   gerak: "biasa" | "kurang";
+  angka: "biasa" | "lengkap";
+  hemat: "biasa" | "ya";
 };
 type Kunci = keyof Pilihan;
-const BAWAAN: Pilihan = { huruf: "biasa", tema: "otomatis", warna: "biasa", kontras: "biasa", jarak: "biasa", tautan: "biasa", gerak: "biasa" };
+const BAWAAN: Pilihan = { huruf: "biasa", tema: "otomatis", warna: "biasa", kontras: "biasa", jarak: "biasa", tautan: "biasa", gerak: "biasa", angka: "biasa", hemat: "biasa" };
 const SAH: { [K in Kunci]: Pilihan[K][] } = {
   huruf: ["biasa", "besar", "sangat-besar"],
   tema: ["terang", "gelap", "otomatis"],
@@ -28,6 +30,8 @@ const SAH: { [K in Kunci]: Pilihan[K][] } = {
   jarak: ["biasa", "lega"],
   tautan: ["biasa", "garis"],
   gerak: ["biasa", "kurang"],
+  angka: ["biasa", "lengkap"],
+  hemat: ["biasa", "ya"],
 };
 const PERISTIWA = "jernih-tampilan";
 
@@ -46,7 +50,7 @@ function terapkan(p: Pilihan) {
   const el = document.documentElement;
   const gelap = p.tema === "gelap" || (p.tema === "otomatis" && matchMedia("(prefers-color-scheme: dark)").matches);
   el.dataset.tema = gelap ? "gelap" : "terang";
-  for (const k of ["huruf", "warna", "kontras", "jarak", "tautan", "gerak"] as const) {
+  for (const k of ["huruf", "warna", "kontras", "jarak", "tautan", "gerak", "angka", "hemat"] as const) {
     if (p[k] === "biasa") delete el.dataset[k];
     else el.dataset[k] = p[k];
   }
@@ -56,14 +60,6 @@ function terapkan(p: Pilihan) {
 function simpan<K extends Kunci>(kunci: K, nilai: Pilihan[K]) {
   try {
     localStorage.setItem(`jernih-${kunci}`, nilai);
-  } catch {}
-  terapkan(baca());
-  window.dispatchEvent(new Event(PERISTIWA));
-}
-
-function kembalikanSemua() {
-  try {
-    for (const k of Object.keys(SAH)) localStorage.removeItem(`jernih-${k}`);
   } catch {}
   terapkan(baca());
   window.dispatchEvent(new Event(PERISTIWA));
@@ -96,6 +92,8 @@ function langgan(cb: () => void) {
   };
 }
 const usePilihan = () => useSyncExternalStore(langgan, ambil, () => BAWAAN);
+/** true bila warga memilih "Hemat kuota": peta dan foto menunggu diketuk. */
+export const useHemat = () => usePilihan().hemat === "ya";
 const useGelap = () => {
   usePilihan();
   return useSyncExternalStore(langgan, () => document.documentElement.dataset.tema === "gelap", () => false);
@@ -248,8 +246,36 @@ function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   );
 }
 
-/** Panel "Tampilan": ukuran huruf, tema, warna, dan bantuan untuk kebutuhan khusus. */
+type JenisPanel = "tampilan" | "akses";
+
+const KUNCI_PANEL: Record<JenisPanel, Kunci[]> = {
+  tampilan: ["tema", "huruf", "angka", "hemat"],
+  akses: ["jarak", "tautan", "kontras", "warna", "gerak"],
+};
+
+/** Kembalikan pilihan milik satu panel saja; pilihan panel lain tidak tersentuh. */
+function kembalikan(kunci: Kunci[]) {
+  try {
+    for (const k of kunci) localStorage.removeItem(`jernih-${k}`);
+  } catch {}
+  terapkan(baca());
+  window.dispatchEvent(new Event(PERISTIWA));
+}
+
+/**
+ * Dua menu terpisah di kepala halaman:
+ * - "Tampilan"     : selera umum (tema, ukuran huruf), untuk semua warga.
+ * - "Aksesibilitas": bantuan untuk penyandang disabilitas (suara, disleksia,
+ *   low vision, buta warna, gangguan vestibular).
+ */
 export function PanelTampilan() {
+  return <PanelPengaturan jenis="tampilan" />;
+}
+export function PanelAksesibilitas() {
+  return <PanelPengaturan jenis="akses" />;
+}
+
+function PanelPengaturan({ jenis }: { jenis: JenisPanel }) {
   const p = usePilihan();
   const bicara = useBicara();
   const bisaSuara = useSyncExternalStore(tanpaLangganan, () => "speechSynthesis" in window, () => false);
@@ -278,7 +304,10 @@ export function PanelTampilan() {
     };
   }, [buka]);
 
-  const diubah = JSON.stringify({ ...p, tema: "otomatis" }) !== JSON.stringify(BAWAAN) || p.tema !== "otomatis";
+  const akses = jenis === "akses";
+  const judul = akses ? "Aksesibilitas" : "Tampilan";
+  const Ikon = akses ? PersonStanding : SlidersHorizontal;
+  const diubah = KUNCI_PANEL[jenis].some((k) => p[k] !== BAWAAN[k]);
 
   return (
     <div ref={akar} className="relative">
@@ -288,63 +317,88 @@ export function PanelTampilan() {
         onClick={() => setBuka((b) => !b)}
         aria-expanded={buka}
         aria-controls={idPanel}
-        className={`inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors ${buka ? "bg-sawah text-forest" : "text-forest-ink hover:bg-forest-2"}`}
+        className={`inline-flex h-10 items-center gap-2 rounded-full px-2.5 text-sm font-semibold transition-colors sm:px-3 ${buka ? "bg-sawah text-forest" : "text-forest-ink hover:bg-forest-2"}`}
       >
-        <SlidersHorizontal className="size-5" aria-hidden />
-        <span className="hidden lg:inline">Tampilan</span>
-        <span className="sr-only lg:hidden">Atur tampilan</span>
+        <Ikon className="size-5" aria-hidden />
+        <span className="hidden xl:inline">{judul}</span>
+        <span className="sr-only xl:hidden">{akses ? "Bantuan aksesibilitas" : "Atur tampilan"}</span>
       </button>
       {buka && (
         <div
           id={idPanel}
           role="dialog"
           data-lenis-prevent
-          aria-label="Atur tampilan dan bantuan"
-          className="muncul fixed inset-x-3 top-[4.5rem] bottom-3 z-50 flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink shadow-pop sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-12 sm:max-h-[calc(100dvh-6rem)] sm:w-[24rem]"
+          aria-label={akses ? "Bantuan aksesibilitas" : "Atur tampilan"}
+          className={`muncul fixed inset-x-3 top-[4.5rem] z-50 flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink shadow-pop sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-12 sm:max-h-[calc(100dvh-6rem)] sm:w-[24rem] ${akses ? "bottom-3" : "max-h-[calc(100dvh-6rem)]"}`}
         >
           <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <p className="text-lg font-bold">Atur tampilan</p>
-            <button type="button" onClick={() => setBuka(false)} className="grid size-10 place-items-center rounded-md text-ink-2 hover:bg-surface-2" aria-label="Tutup">
+            <div>
+              <p className="text-lg font-bold">{akses ? "Bantuan aksesibilitas" : "Atur tampilan"}</p>
+              <p className="text-sm text-ink-3">
+                {akses ? "Untuk kebutuhan penglihatan, membaca, dan gerak." : "Sesuaikan dengan selera Anda."}
+              </p>
+            </div>
+            <button type="button" onClick={() => setBuka(false)} className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-surface-2" aria-label="Tutup">
               <X className="size-5" aria-hidden />
             </button>
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-            {bisaSuara && (
-              <Bagian judul="Suara">
-                <button
-                  type="button"
-                  onClick={() => (bicara ? hentikanBacaan() : bacakanHalaman(kecepatan))}
-                  className={tombol("utama", "md", "min-h-12 w-full")}
-                >
-                  {bicara ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
-                  {bicara ? "Berhenti membacakan" : "Bacakan halaman ini"}
-                </button>
+            {akses ? (
+              <>
+                {bisaSuara && (
+                  <Bagian judul="Suara">
+                    <button
+                      type="button"
+                      onClick={() => (bicara ? hentikanBacaan() : bacakanHalaman(kecepatan))}
+                      className={tombol("utama", "md", "min-h-12 w-full")}
+                    >
+                      {bicara ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
+                      {bicara ? "Berhenti membacakan" : "Bacakan halaman ini"}
+                    </button>
+                    <Segmen
+                      label="Kecepatan suara"
+                      nilai={String(kecepatan)}
+                      pilihan={[["0.7", "Pelan"], ["0.9", "Sedang"], ["1.15", "Cepat"]]}
+                      onPilih={(v) => setKecepatan(Number(v))}
+                    />
+                  </Bagian>
+                )}
+                <Bagian judul="Membaca">
+                  <Saklar label="Jarak lebih lega" bantuan="Baris dan huruf lebih renggang. Membantu penyandang disleksia." nyala={p.jarak === "lega"} onUbah={(v) => simpan("jarak", v ? "lega" : "biasa")} />
+                  <Saklar label="Garis bawah tautan" bantuan="Semua tautan diberi garis bawah agar mudah dikenali." nyala={p.tautan === "garis"} onUbah={(v) => simpan("tautan", v ? "garis" : "biasa")} />
+                </Bagian>
+                <Bagian judul="Penglihatan">
+                  <Saklar label="Kontras tinggi" bantuan="Teks lebih tegas dan hiasan latar disembunyikan." nyala={p.kontras === "tinggi"} onUbah={(v) => simpan("kontras", v ? "tinggi" : "biasa")} />
+                  <Saklar label="Ramah buta warna" bantuan="Merah dan hijau diganti jingga dan biru." nyala={p.warna === "buta-warna"} onUbah={(v) => simpan("warna", v ? "buta-warna" : "biasa")} />
+                </Bagian>
+                <Bagian judul="Gerakan">
+                  <Saklar label="Matikan animasi" bantuan="Untuk yang mudah pusing atau sulit fokus." nyala={p.gerak === "kurang"} onUbah={(v) => simpan("gerak", v ? "kurang" : "biasa")} />
+                </Bagian>
+              </>
+            ) : (
+              <>
+                <Segmen label="Tema" nilai={p.tema} pilihan={[["terang", "Terang"], ["gelap", "Gelap"], ["otomatis", "Ikuti HP"]]} onPilih={(v) => simpan("tema", v)} />
+                <Segmen label="Ukuran huruf" nilai={p.huruf} pilihan={[["biasa", "Biasa"], ["besar", "Besar"], ["sangat-besar", "Sangat besar"]]} onPilih={(v) => simpan("huruf", v)} />
                 <Segmen
-                  label="Kecepatan suara"
-                  nilai={String(kecepatan)}
-                  pilihan={[["0.7", "Pelan"], ["0.9", "Sedang"], ["1.15", "Cepat"]]}
-                  onPilih={(v) => setKecepatan(Number(v))}
+                  label="Penulisan rupiah"
+                  bantuan="Lengkap memudahkan mencocokkan dengan baliho APBDes."
+                  nilai={p.angka}
+                  pilihan={[["biasa", "Rp1,8 M"], ["lengkap", "Rp1.800.000.000"]]}
+                  onPilih={(v) => simpan("angka", v)}
                 />
-              </Bagian>
+                <Saklar
+                  label="Hemat kuota"
+                  bantuan="Peta dan foto baru dimuat setelah Anda ketuk. Cocok untuk sinyal lemah atau kuota terbatas."
+                  nyala={p.hemat === "ya"}
+                  onUbah={(v) => simpan("hemat", v ? "ya" : "biasa")}
+                />
+              </>
             )}
-            <Bagian judul="Membaca">
-              <Segmen label="Ukuran huruf" nilai={p.huruf} pilihan={[["biasa", "Biasa"], ["besar", "Besar"], ["sangat-besar", "Sangat besar"]]} onPilih={(v) => simpan("huruf", v)} />
-              <Saklar label="Jarak lebih lega" bantuan="Baris dan huruf lebih renggang. Membantu penyandang disleksia." nyala={p.jarak === "lega"} onUbah={(v) => simpan("jarak", v ? "lega" : "biasa")} />
-              <Saklar label="Garis bawah tautan" bantuan="Semua tautan diberi garis bawah agar mudah dikenali." nyala={p.tautan === "garis"} onUbah={(v) => simpan("tautan", v ? "garis" : "biasa")} />
-            </Bagian>
-            <Bagian judul="Warna">
-              <Segmen label="Tema" nilai={p.tema} pilihan={[["terang", "Terang"], ["gelap", "Gelap"], ["otomatis", "Ikuti HP"]]} onPilih={(v) => simpan("tema", v)} />
-              <Saklar label="Kontras tinggi" bantuan="Teks lebih tegas dan hiasan latar disembunyikan." nyala={p.kontras === "tinggi"} onUbah={(v) => simpan("kontras", v ? "tinggi" : "biasa")} />
-              <Saklar label="Ramah buta warna" bantuan="Merah dan hijau diganti jingga dan biru." nyala={p.warna === "buta-warna"} onUbah={(v) => simpan("warna", v ? "buta-warna" : "biasa")} />
-            </Bagian>
-            <Bagian judul="Gerakan">
-              <Saklar label="Matikan animasi" bantuan="Untuk yang mudah pusing atau sulit fokus." nyala={p.gerak === "kurang"} onUbah={(v) => simpan("gerak", v ? "kurang" : "biasa")} />
-            </Bagian>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
             <p className="text-xs text-ink-3">Tersimpan di perangkat ini.</p>
             {diubah && (
-              <button type="button" onClick={kembalikanSemua} className="text-sm font-semibold text-water underline">
+              <button type="button" onClick={() => kembalikan(KUNCI_PANEL[jenis])} className="text-sm font-semibold text-water underline">
                 Kembalikan semula
               </button>
             )}

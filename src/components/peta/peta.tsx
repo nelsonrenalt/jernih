@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import dynamic from "next/dynamic";
+import { MapPinned } from "lucide-react";
+import { useHemat } from "@/components/ui/tampilan";
+import { tombol } from "@/components/ui/tombol";
 import type { TitikPeta } from "./peta-dalam";
 
 export type { TitikPeta };
@@ -13,9 +17,25 @@ const PetaDalam = dynamic(() => import("./peta-dalam"), {
 type Props = { titik: TitikPeta[]; tinggi?: number; zoom?: number; className?: string; label: string };
 
 export function Peta({ titik, tinggi = 420, zoom, className = "", label }: Props) {
+  // "Hemat kuota": ubin peta (puluhan gambar) baru diunduh setelah warga mengetuk
+  const hemat = useHemat();
+  const [izin, setIzin] = useState(false);
+  const tunda = hemat && !izin;
   return (
-    <section aria-label={label} className={`overflow-hidden rounded-card border border-line bg-surface-2 ${className}`} style={{ minHeight: tinggi }}>
-      <PetaDalam titik={titik} tinggi={tinggi} zoom={zoom} />
+    <section aria-label={label} className={`overflow-hidden rounded-card border border-line bg-surface-2 ${className}`} style={{ minHeight: tunda ? 160 : tinggi }}>
+      {tunda ? (
+        <div className="grid h-40 place-items-center p-4 text-center">
+          <div>
+            <MapPinned className="mx-auto size-6 text-contour-ink" aria-hidden />
+            <p className="mt-2 text-sm text-ink-2">Peta disembunyikan karena Hemat kuota aktif.</p>
+            <button type="button" onClick={() => setIzin(true)} className={tombol("kedua", "sm", "mt-3")}>
+              Tampilkan peta
+            </button>
+          </div>
+        </div>
+      ) : (
+        <PetaDalam titik={titik} tinggi={tinggi} zoom={zoom} />
+      )}
     </section>
   );
 }
