@@ -9,8 +9,8 @@ import type { Penilaian } from "@/lib/types";
 import { InputFoto } from "@/components/ui/input-foto";
 import { tombol } from "@/components/ui/tombol";
 
-const IKON: Record<Penilaian, typeof CircleCheck> = { sesuai: CircleCheck, belum_sesuai: CircleAlert, tidak_ditemukan: SearchX };
-const WARNA: Record<Penilaian, string> = {
+export const IKON: Record<Penilaian, typeof CircleCheck> = { sesuai: CircleCheck, belum_sesuai: CircleAlert, tidak_ditemukan: SearchX };
+export const WARNA: Record<Penilaian, string> = {
   sesuai: "peer-checked:border-ok peer-checked:bg-ok-tint [&_svg]:text-ok",
   belum_sesuai: "peer-checked:border-warn peer-checked:bg-warn-tint [&_svg]:text-warn",
   tidak_ditemukan: "peer-checked:border-flag peer-checked:bg-flag-tint [&_svg]:text-flag",

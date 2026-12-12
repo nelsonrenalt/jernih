@@ -8,6 +8,7 @@ import { DuaBilah } from "@/components/ui/dua-bilah";
 import { tombol } from "@/components/ui/tombol";
 import { CariDesaCepat } from "@/components/beranda/cari-desa-cepat";
 import { ProfilKedalaman } from "@/components/beranda/profil-kedalaman";
+import { CaraPakai } from "@/components/beranda/cara-pakai";
 import { LatarKontur } from "@/components/ui/latar-kontur";
 import { JudulBelah } from "@/components/gerak/judul-belah";
 import { AngkaHitung } from "@/components/gerak/angka-hitung";
@@ -151,6 +152,24 @@ export default async function Beranda() {
           </p>
           <ProfilKedalaman />
         </div>
+      </section>
+
+      {/* ---------- Cara pakai ---------- */}
+      <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+        <h2 className="max-w-2xl text-3xl font-bold tracking-[-0.02em] text-balance sm:text-[2.6rem]">
+          Empat langkah mengawasi dana desa
+        </h2>
+        <p className="mt-3 max-w-2xl text-lg text-ink-2">Tidak perlu akun dan tidak perlu paham istilah anggaran.</p>
+        {unggulan && kegiatanSorot && (
+          <CaraPakai
+            ringkas={unggulan.ringkas}
+            kegiatan={kegiatanSorot}
+            jumlahPertanyaan={unggulan.laporan.length}
+            daftarDesa={[...semua]
+              .map((d) => ({ nama: d.desa.nama, kecamatan: d.desa.kecamatan }))
+              .sort((x, y) => (y.nama.startsWith("Suka") ? 1 : 0) - (x.nama.startsWith("Suka") ? 1 : 0))}
+          />
+        )}
       </section>
 
       {/* ---------- Dua sisi ---------- */}
