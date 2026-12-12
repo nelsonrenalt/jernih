@@ -72,7 +72,7 @@ export function CariDesaCepat({ desa }: { desa: Opsi[] }) {
             aria-expanded={buka && hasil.length > 0}
             aria-controls={`${id}-daftar`}
             aria-activedescendant={buka && hasil[sorot] ? `${id}-o-${sorot}` : undefined}
-            className="h-14 w-full rounded-md border border-line-strong bg-surface pl-11 pr-3 text-lg text-ink shadow-card placeholder:text-ink-3 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20"
+            className="h-14 w-full rounded-full border border-line-strong bg-surface pl-11 pr-3 text-lg text-ink shadow-card placeholder:text-ink-3 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20"
           />
         </div>
         <button type="submit" className={tombol("utama", "lg", "h-14")}>

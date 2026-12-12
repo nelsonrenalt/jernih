@@ -12,7 +12,7 @@ export function Kepala() {
   const diDasbor = pathname.startsWith("/dasbor");
 
   return (
-    <header className="sticky top-0 z-40 bg-forest text-forest-ink shadow-[0_1px_0_rgb(0_0_0/0.15)]">
+    <header className="butir sticky top-0 z-40 bg-forest text-forest-ink shadow-[0_1px_0_rgb(0_0_0/0.15)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-md py-1 pr-2" aria-label="Jernih, ke beranda">
           <TandaJernih className="size-8 text-sawah" title="" />
@@ -28,10 +28,11 @@ export function Kepala() {
                   <Link
                     href={m.href}
                     aria-current={on ? "page" : undefined}
-                    className={`inline-flex h-10 items-center rounded-md px-3 text-[0.95rem] font-semibold transition-colors duration-150 ${
+                    className={`relative inline-flex h-10 items-center rounded-full px-3.5 text-[0.95rem] font-semibold transition-colors duration-200 ${
                       on ? "bg-forest-2 text-white" : "text-forest-ink-2 hover:bg-forest-2/60 hover:text-white"
                     }`}
                   >
+                    {on && <span className="mr-2 size-1.5 rounded-full bg-sawah" aria-hidden />}
                     {m.label}
                   </Link>
                 </li>
@@ -45,7 +46,7 @@ export function Kepala() {
           <PanelTampilan />
           <Link
             href={diDasbor ? "/dasbor" : "/masuk"}
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-forest-ink/25 px-3 text-sm font-semibold text-forest-ink transition-colors hover:bg-forest-2"
+            className="tbl tbl-kedua inline-flex h-10 items-center gap-2 rounded-full bg-sawah px-3.5 text-sm font-semibold text-forest transition-[filter,transform] duration-200 hover:brightness-105 active:scale-[0.97]"
           >
             <LogIn className="size-4" aria-hidden />
             <span className="hidden sm:inline">{diDasbor ? "Dasbor Desa" : "Masuk Perangkat Desa"}</span>

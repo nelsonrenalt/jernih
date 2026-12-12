@@ -8,6 +8,12 @@ import { DuaBilah } from "@/components/ui/dua-bilah";
 import { tombol } from "@/components/ui/tombol";
 import { CariDesaCepat } from "@/components/beranda/cari-desa-cepat";
 import { ProfilKedalaman } from "@/components/beranda/profil-kedalaman";
+import { LatarKontur } from "@/components/ui/latar-kontur";
+import { JudulBelah } from "@/components/gerak/judul-belah";
+import { AngkaHitung } from "@/components/gerak/angka-hitung";
+import { Ungkap } from "@/components/gerak/ungkap";
+import { Magnet } from "@/components/gerak/magnet";
+import { PitaFakta } from "@/components/gerak/pita-fakta";
 
 export const revalidate = 300;
 
@@ -21,26 +27,25 @@ export default async function Beranda() {
   return (
     <>
       {/* ---------- Layar pertama ---------- */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="kontur absolute inset-0 text-contour/25" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_1fr]">
-          <div className="muncul">
-            <p className="label-peta text-contour-ink">Transparansi dana desa</p>
-            <h1 className="mt-3 text-[2.15rem] font-bold leading-[1.1] tracking-tight text-ink text-balance sm:text-5xl">
-              Ke mana uang desamu mengalir?
-            </h1>
-            <p className="mt-4 max-w-xl text-lg text-ink-2">
+      <section className="relative overflow-hidden">
+        <LatarKontur titik />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+          <div>
+            <JudulBelah className="text-[2.6rem] font-bold leading-[1.02] tracking-[-0.025em] text-ink text-balance sm:text-6xl lg:text-[4.1rem]">
+              Ke mana <span className="stabilo">uang desamu</span> mengalir?
+            </JudulBelah>
+            <p className="muncul mt-5 max-w-xl text-lg text-ink-2 [animation-delay:250ms] sm:text-xl">
               Lihat berapa dana yang diterima desa, dipakai untuk apa, dan apakah pekerjaannya benar-benar ada. Cek
               buktinya sendiri, lalu bertanya tanpa takut.
             </p>
-            <div className="mt-7 max-w-xl">
+            <div className="muncul mt-8 max-w-xl [animation-delay:350ms]">
               <CariDesaCepat desa={semua.map((d) => ({ slug: d.desa.slug, nama: d.desa.nama, kecamatan: d.desa.kecamatan }))} />
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-ink-2">
-              <Link href="/lapor" className="inline-flex items-center gap-1.5 font-semibold text-water hover:underline">
+            <div className="muncul mt-5 flex flex-wrap items-center gap-2 [animation-delay:450ms]">
+              <Link href="/lapor" className={tombol("kedua", "md")}>
                 <MessageSquareText className="size-4" aria-hidden /> Kirim pertanyaan atau laporan
               </Link>
-              <Link href="/lacak" className="inline-flex items-center gap-1.5 font-semibold text-water hover:underline">
+              <Link href="/lacak" className={tombol("hantu", "md")}>
                 Lacak laporan saya
               </Link>
             </div>
@@ -48,8 +53,11 @@ export default async function Beranda() {
 
           {/* Kartu survei desa contoh: mekanismenya langsung terlihat */}
           {contoh && kegiatanSorot && (
-            <div className="muncul [animation-delay:120ms]">
-              <div className="rounded-[14px] border border-line bg-surface p-5 shadow-pop sm:p-6">
+            <div className="muncul [animation-delay:200ms]">
+              <div className="kartu-survei relative rounded-[22px] border border-line bg-surface p-5 shadow-pop sm:p-6">
+                <span className="stiker absolute -top-3.5 right-5 rotate-[4deg]" aria-hidden>
+                  Contoh langsung
+                </span>
                 <div className="flex items-start gap-4">
                   <CincinSkor skor={contoh.skor.total} predikat={contoh.skor.predikat} />
                   <div className="min-w-0 flex-1">
@@ -85,45 +93,59 @@ export default async function Beranda() {
                   </div>
                 </div>
 
-                <Link href={`/desa/${contoh.desa.slug}`} className={tombol("kedua", "md", "mt-5 w-full")}>
-                  Lihat desa ini <ArrowRight className="size-4" aria-hidden />
-                </Link>
+                <Magnet className="mt-5 block">
+                  <Link href={`/desa/${contoh.desa.slug}`} className={tombol("utama", "md", "w-full")}>
+                    Lihat desa ini <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </Magnet>
               </div>
             </div>
           )}
         </div>
       </section>
 
+      <PitaFakta
+        butir={[
+          "Setiap rupiah dipasangkan dengan bukti",
+          "Cek langsung di lokasi kegiatan",
+          "Bertanya tanpa nama",
+          "Setiap pertanyaan tercatat sampai dijawab",
+          "Skor keterbukaan dihitung dari bukti",
+          "Data terbuka, bisa diunduh siapa saja",
+        ]}
+      />
+
       {/* ---------- Mengapa penting ---------- */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+      <section className="butir relative overflow-hidden bg-forest text-forest-ink">
+        <div className="kontur-pita absolute inset-0 text-forest-ink/[0.06]" aria-hidden />
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-20 pt-24 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+            <h2 className="text-3xl font-bold tracking-[-0.02em] text-white text-balance sm:text-[2.6rem]">
               Uangnya besar, pengawasannya sering tidak terlihat
             </h2>
-            <p className="mt-4 text-lg text-ink-2">
+            <p className="mt-5 text-lg text-forest-ink">
               Setiap desa menerima rata-rata sekitar Rp1 miliar Dana Desa per tahun. APBDes wajib diumumkan, tetapi
               biasanya hanya berupa baliho atau papan proyek yang tidak bisa dicek ulang, tidak diperbarui, dan tidak
               bisa ditanya.
             </p>
-            <p className="mt-4 text-ink-2">
+            <p className="mt-4 text-forest-ink-2">
               Jernih mengubah pengumuman itu menjadi catatan hidup: setiap rupiah dipasangkan dengan bukti, warga bisa
               mengecek ke lokasi, dan setiap pertanyaan tercatat sampai dijawab.
             </p>
           </div>
-          <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
+          <Ungkap as="ul" className="grid gap-px overflow-hidden rounded-[22px] border border-forest-ink/15 bg-forest-ink/15 sm:grid-cols-2">
             <Fakta angka="Rp609 T" teks="Dana Desa yang sudah disalurkan pemerintah pusat sepanjang 2015–2024." sumber="Kemenkeu, 2024" />
             <Fakta angka="#1" teks="Desa menjadi sektor dengan kasus korupsi terbanyak pada 2023 dan 2024." sumber="ICW, Tren Penindakan Korupsi" />
             <Fakta angka="187" teks="Kasus korupsi di sektor desa sepanjang 2023, naik dari 17 kasus pada 2016." sumber="ICW, 2024" />
             <Fakta angka="75 ribu+" teks="Desa di Indonesia yang masing-masing mengelola APBDes sendiri." sumber="Kemendagri" />
-          </ul>
+          </Ungkap>
         </div>
       </section>
 
       {/* ---------- Menyelam ke inti anggaran ---------- */}
       <section className="border-y border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="max-w-2xl text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+          <h2 className="max-w-2xl text-3xl font-bold tracking-[-0.02em] text-balance sm:text-[2.6rem]">
             Selami dari angka besar sampai ke dasar buktinya
           </h2>
           <p className="mt-3 max-w-2xl text-lg text-ink-2">
@@ -135,7 +157,7 @@ export default async function Beranda() {
 
       {/* ---------- Dua sisi ---------- */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-6 md:grid-cols-2">
+        <Ungkap className="grid gap-6 md:grid-cols-2">
           <Peran
             ikon={<Users className="size-6" aria-hidden />}
             judul="Untuk warga"
@@ -144,7 +166,7 @@ export default async function Beranda() {
               { ikon: <Camera className="size-4" aria-hidden />, teks: "Cek kegiatan di lokasi, lalu tandai sesuai atau tidak sesuai." },
               { ikon: <ShieldCheck className="size-4" aria-hidden />, teks: "Bertanya atau melapor tanpa nama. Kontak Anda tidak pernah ditampilkan." },
             ]}
-            aksi={<Link href="/desa" className={tombol("utama", "md")}>Cari desa saya <ArrowRight className="size-4" aria-hidden /></Link>}
+            aksi={<Magnet><Link href="/desa" className={tombol("utama", "md")}>Cari desa saya <ArrowRight className="size-4" aria-hidden /></Link></Magnet>}
           />
           <Peran
             ikon={<Landmark className="size-6" aria-hidden />}
@@ -154,16 +176,16 @@ export default async function Beranda() {
               { ikon: <Camera className="size-4" aria-hidden />, teks: "Unggah foto perkembangan kegiatan langsung dari ponsel." },
               { ikon: <Flag className="size-4" aria-hidden />, teks: "Jawab pertanyaan warga dan lihat skor keterbukaan desa naik." },
             ]}
-            aksi={<Link href="/masuk" className={tombol("kedua", "md")}>Masuk sebagai perangkat desa</Link>}
+            aksi={<Link href="/masuk" className={tombol("kedua", "md")}>Masuk sebagai perangkat desa <ArrowRight className="size-4" aria-hidden /></Link>}
           />
-        </div>
+        </Ungkap>
       </section>
 
       {/* ---------- Desa yang dipantau ---------- */}
       <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Desa yang sudah terbuka</h2>
+            <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-[2.6rem]">Desa yang sudah terbuka</h2>
             <p className="mt-2 text-ink-2">
               {semua.length} desa · {rupiahRingkas(totalDana)} dana dipantau · {totalBendera} kegiatan perlu perhatian
             </p>
@@ -172,10 +194,10 @@ export default async function Beranda() {
             Semua desa <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
-        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+        <Ungkap as="ul" className="mt-6 divide-y divide-line overflow-hidden rounded-[22px] border border-line bg-surface">
           {[...semua].sort((a, b) => b.skor.total - a.skor.total).slice(0, 4).map((d) => (
             <li key={d.desa.id}>
-              <Link href={`/desa/${d.desa.slug}`} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper sm:px-5">
+              <Link href={`/desa/${d.desa.slug}`} className="baris-desa group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-sawah-tint/60 sm:px-5">
                 <CincinSkor skor={d.skor.total} predikat={d.skor.predikat} ukuran="kecil" />
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">Desa {d.desa.nama}</p>
@@ -186,11 +208,11 @@ export default async function Beranda() {
                   <p className="text-sm text-ink-2">dipakai {persen(d.belanja.realisasi, d.belanja.anggaran)}%</p>
                 </div>
                 <LencanaBendera jumlah={d.jumlahBendera} ringkas satuan="kegiatan perlu perhatian" />
-                <ArrowRight className="size-4 text-ink-3" aria-hidden />
+                <ArrowRight className="size-4 text-ink-3 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-hutan" aria-hidden />
               </Link>
             </li>
           ))}
-        </ul>
+        </Ungkap>
       </section>
     </>
   );
@@ -198,17 +220,19 @@ export default async function Beranda() {
 
 function Fakta({ angka, teks, sumber }: { angka: string; teks: string; sumber: string }) {
   return (
-    <li className="bg-surface p-5">
-      <p className="angka text-3xl font-bold tracking-tight text-hutan">{angka}</p>
-      <p className="mt-2 text-ink">{teks}</p>
-      <p className="mt-2 text-sm text-ink-3">Sumber: {sumber}</p>
+    <li className="bg-forest p-6">
+      <p className="angka text-4xl font-bold tracking-[-0.03em] text-sawah sm:text-5xl">
+        <AngkaHitung nilai={angka} />
+      </p>
+      <p className="mt-3 text-white">{teks}</p>
+      <p className="mt-2 text-sm text-forest-ink-2">Sumber: {sumber}</p>
     </li>
   );
 }
 
 function Peran({ ikon, judul, poin, aksi }: { ikon: React.ReactNode; judul: string; poin: { ikon: React.ReactNode; teks: string }[]; aksi: React.ReactNode }) {
   return (
-    <div className="flex flex-col rounded-card border border-line bg-surface p-6 shadow-card">
+    <div className="flex flex-col rounded-[22px] border border-line bg-surface p-6 shadow-card sm:p-7">
       <div className="flex items-center gap-3">
         <span className="grid size-11 place-items-center rounded-full bg-forest text-sawah">{ikon}</span>
         <h3 className="text-xl font-bold">{judul}</h3>

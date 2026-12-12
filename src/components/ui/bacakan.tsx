@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { tombol } from "./tombol";
 
 const tanpaLangganan = () => () => {};
 import { Volume2, Square } from "lucide-react";
@@ -42,7 +43,7 @@ export function Bacakan({ teks, label = "Bacakan" }: { teks: string; label?: str
       type="button"
       onClick={mulai}
       aria-pressed={bicara}
-      className="inline-flex h-10 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-sm font-semibold text-water transition-colors hover:bg-water-tint"
+      className={tombol("kedua", "sm", "h-10")}
     >
       {bicara ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
       {bicara ? "Berhenti" : label}

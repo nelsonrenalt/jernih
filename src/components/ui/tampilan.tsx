@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Moon, Sun, Accessibility, Check, X, Volume2, Square } from "lucide-react";
+import { Moon, Sun, SlidersHorizontal, Check, X, Volume2, Square } from "lucide-react";
+import { tombol } from "./tombol";
 
 /*
  * Pilihan tampilan & aksesibilitas disimpan di perangkat warga (localStorage)
@@ -156,9 +157,9 @@ export function PitaBacaan() {
   return (
     <div role="status" className="fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
       <div className="flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-4 pr-2 shadow-pop">
-        <Volume2 className="size-5 text-water" aria-hidden />
+        <Volume2 className="size-5 text-hutan" aria-hidden />
         <span className="font-semibold">Sedang membacakan halaman</span>
-        <button type="button" onClick={hentikanBacaan} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-water px-4 text-sm font-semibold text-on-water">
+        <button type="button" onClick={hentikanBacaan} className={tombol("utama", "sm", "h-10")}>
           <Square className="size-3.5" aria-hidden /> Berhenti
         </button>
       </div>
@@ -177,7 +178,7 @@ export function TombolTema() {
       onClick={() => simpan("tema", gelap ? "terang" : "gelap")}
       aria-pressed={gelap}
       title={gelap ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
-      className="inline-flex size-10 items-center justify-center rounded-md text-forest-ink transition-colors hover:bg-forest-2"
+      className="inline-flex size-10 items-center justify-center rounded-full text-forest-ink transition-colors hover:bg-forest-2"
     >
       {gelap ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
       <span className="sr-only">{gelap ? "Tema gelap aktif. Ganti ke tema terang" : "Ganti ke tema gelap"}</span>
@@ -201,11 +202,11 @@ function Segmen<T extends string>({ label, bantuan, nilai, pilihan, onPilih }: {
               role="radio"
               aria-checked={on}
               onClick={() => onPilih(v)}
-              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-2 text-sm font-semibold transition-colors ${
-                on ? "border-water bg-water-tint text-ink ring-1 ring-water" : "border-line-strong bg-surface text-ink-2 hover:border-water hover:text-ink"
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-semibold transition-colors ${
+                on ? "border-hutan bg-sawah-tint text-ink ring-1 ring-hutan" : "border-line-strong bg-surface text-ink-2 hover:border-hutan hover:text-ink"
               }`}
             >
-              {on && <Check className="size-4 shrink-0 text-water" aria-hidden />}
+              {on && <Check className="size-4 shrink-0 text-hutan" aria-hidden />}
               {teks}
             </button>
           );
@@ -229,7 +230,7 @@ function Saklar({ label, bantuan, nyala, onUbah }: { label: string; bantuan: str
         aria-checked={nyala}
         aria-labelledby={id}
         onClick={() => onUbah(!nyala)}
-        className={`relative mt-0.5 inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors ${nyala ? "border-water bg-water" : "border-line-strong bg-surface-2"}`}
+        className={`relative mt-0.5 inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors ${nyala ? "border-hutan bg-hutan" : "border-line-strong bg-surface-2"}`}
       >
         <span className={`inline-block size-6 rounded-full bg-surface shadow-card transition-transform ${nyala ? "translate-x-6" : "translate-x-0.5"}`} />
         <span className="sr-only">{nyala ? "Nyala" : "Mati"}</span>
@@ -287,16 +288,17 @@ export function PanelTampilan() {
         onClick={() => setBuka((b) => !b)}
         aria-expanded={buka}
         aria-controls={idPanel}
-        className={`inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold text-forest-ink transition-colors ${buka ? "bg-forest-2" : "hover:bg-forest-2"}`}
+        className={`inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors ${buka ? "bg-sawah text-forest" : "text-forest-ink hover:bg-forest-2"}`}
       >
-        <Accessibility className="size-5" aria-hidden />
+        <SlidersHorizontal className="size-5" aria-hidden />
         <span className="hidden lg:inline">Tampilan</span>
-        <span className="sr-only lg:hidden">Atur tampilan dan bantuan aksesibilitas</span>
+        <span className="sr-only lg:hidden">Atur tampilan</span>
       </button>
       {buka && (
         <div
           id={idPanel}
           role="dialog"
+          data-lenis-prevent
           aria-label="Atur tampilan dan bantuan"
           className="muncul fixed inset-x-3 top-[4.5rem] bottom-3 z-50 flex flex-col overflow-hidden rounded-card border border-line bg-surface text-ink shadow-pop sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-12 sm:max-h-[calc(100dvh-6rem)] sm:w-[24rem]"
         >
@@ -312,7 +314,7 @@ export function PanelTampilan() {
                 <button
                   type="button"
                   onClick={() => (bicara ? hentikanBacaan() : bacakanHalaman(kecepatan))}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-water px-4 font-semibold text-on-water"
+                  className={tombol("utama", "md", "min-h-12 w-full")}
                 >
                   {bicara ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
                   {bicara ? "Berhenti membacakan" : "Bacakan halaman ini"}

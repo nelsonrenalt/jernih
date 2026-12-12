@@ -5,6 +5,8 @@ import { NavBawah } from "@/components/shell/nav-bawah";
 import { Kaki } from "@/components/shell/kaki";
 import { PitaBacaan } from "@/components/ui/tampilan";
 import { Pintasan } from "@/components/shell/pintasan";
+import { GulirHalus } from "@/components/gerak/gulir-halus";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible_Next({
@@ -52,7 +54,7 @@ export const viewport: Viewport = {
 };
 
 // Skrip kecil sebelum render agar pilihan tampilan (huruf, tema, warna) tidak berkedip
-const skripTampilan = `try{var d=document.documentElement,s=localStorage,t=s.getItem("jernih-tema");d.dataset.tema=t==="gelap"||(t!=="terang"&&matchMedia("(prefers-color-scheme: dark)").matches)?"gelap":"terang";["huruf","warna","kontras","jarak","tautan","gerak"].forEach(function(k){var v=s.getItem("jernih-"+k);if(v&&v!=="biasa")d.dataset[k]=v})}catch(e){}`;
+const skripTampilan = `try{var d=document.documentElement,s=localStorage,t=s.getItem("jernih-tema");d.dataset.tema=t==="gelap"||(t!=="terang"&&matchMedia("(prefers-color-scheme: dark)").matches)?"gelap":"terang";["huruf","warna","kontras","jarak","tautan","gerak"].forEach(function(k){var v=s.getItem("jernih-"+k);if(v&&v!=="biasa")d.dataset[k]=v});if(d.dataset.gerak!=="kurang"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("siap-gerak")}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -75,6 +77,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <NavBawah />
         <PitaBacaan />
         <Pintasan />
+        <GulirHalus />
       </body>
     </html>
   );
