@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, SplitText, useGSAP, bolehGerak } from "./gsap";
+import { SplitText } from "gsap/SplitText";
+import { gsap, useGSAP, bolehGerak } from "./gsap";
+
+// SplitText hanya dipakai judul beranda, jadi didaftarkan di sini saja agar
+// halaman lain tidak ikut mengunduhnya.
+gsap.registerPlugin(SplitText);
 
 /**
  * Judul yang muncul per baris dari balik "lipatan peta" (mask per baris).

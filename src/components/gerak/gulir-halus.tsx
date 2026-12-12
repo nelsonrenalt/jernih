@@ -8,8 +8,8 @@ import { gsap, ScrollTrigger, bolehGerak } from "./gsap";
  * Gulir halus (Lenis) untuk seluruh situs, disinkronkan dengan ScrollTrigger.
  * - Mati otomatis bila gerak dikurangi (HP atau panel Tampilan), dan menyala
  *   lagi saat pilihan itu dicabut, tanpa memuat ulang halaman.
- * - Area yang bisa digulir sendiri (panel Tampilan, daftar panjang) tidak diambil
- *   alih; panel memakai data-lenis-prevent. Peta tidak memakai roda untuk zoom,
+ * - Area yang bisa digulir sendiri (panel Tampilan) tidak diambil alih karena
+ *   memakai data-lenis-prevent. Peta tidak memakai roda untuk zoom,
  *   jadi menggulir di atas peta tetap menggulir halaman.
  * - Di layar sentuh, gulir bawaan HP tetap dipakai (syncTouch mati), jadi
  *   rasanya tetap alami dan hemat baterai.
@@ -24,7 +24,9 @@ export function GulirHalus() {
       lenis = new Lenis({
         duration: 1.05,
         anchors: { offset: -80 },
-        allowNestedScroll: true,
+        // allowNestedScroll sengaja tidak dipakai: opsi itu memeriksa gaya setiap
+        // elemen di bawah kursor pada tiap putaran roda dan membuat gulir tersendat.
+        // Area yang bisa digulir sendiri cukup diberi data-lenis-prevent.
       });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(jalan);

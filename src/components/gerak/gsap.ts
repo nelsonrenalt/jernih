@@ -2,10 +2,9 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
  * Gerak hanya boleh berjalan bila warga tidak meminta gerak dikurangi,
@@ -25,4 +24,4 @@ export function adaKursor() {
 /** Kurva keluar eksponensial yang sama dengan --ease-out di CSS. */
 export const LANDAI = "expo.out";
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export { gsap, ScrollTrigger, useGSAP };

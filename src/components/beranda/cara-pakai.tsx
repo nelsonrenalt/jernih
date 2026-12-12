@@ -63,6 +63,7 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
     const io = new IntersectionObserver(
       ([e]) => {
         terlihat.current = e.isIntersecting;
+        el.toggleAttribute("data-luar", !e.isIntersecting);
         if (e.isIntersecting) {
           setMulai((m) => {
             if (!m && bolehGerak()) setMain(true);

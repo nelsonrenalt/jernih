@@ -34,7 +34,7 @@ export function Tabs({ tabs, label }: { tabs: Tab[]; label: string }) {
 
   return (
     <div>
-      <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-paper/95 px-4 backdrop-blur sm:mx-0 sm:px-0">
+      <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-paper/95 px-4 sm:mx-0 sm:px-0">
         <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
           {tabs.map((t, i) => {
             const on = t.id === aktif;
