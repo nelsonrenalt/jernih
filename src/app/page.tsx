@@ -12,7 +12,6 @@ import { LatarKontur } from "@/components/ui/latar-kontur";
 import { JudulBelah } from "@/components/gerak/judul-belah";
 import { AngkaHitung } from "@/components/gerak/angka-hitung";
 import { Ungkap } from "@/components/gerak/ungkap";
-import { Magnet } from "@/components/gerak/magnet";
 import { PitaFakta } from "@/components/gerak/pita-fakta";
 import { Rp } from "@/components/ui/rp";
 
@@ -29,7 +28,7 @@ export default async function Beranda() {
     <>
       {/* ---------- Layar pertama ---------- */}
       <section className="relative overflow-hidden">
-        <LatarKontur titik />
+        <LatarKontur />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <JudulBelah className="text-[2.6rem] font-bold leading-[1.02] tracking-[-0.025em] text-ink text-balance sm:text-6xl lg:text-[4.1rem]">
@@ -94,11 +93,9 @@ export default async function Beranda() {
                   </div>
                 </div>
 
-                <Magnet className="mt-5 block">
-                  <Link href={`/desa/${contoh.desa.slug}`} className={tombol("utama", "md", "w-full")}>
-                    Lihat desa ini <ArrowRight className="size-4" aria-hidden />
-                  </Link>
-                </Magnet>
+                <Link href={`/desa/${contoh.desa.slug}`} className={tombol("utama", "md", "mt-5 w-full")}>
+                  Lihat desa ini <ArrowRight className="size-4" aria-hidden />
+                </Link>
               </div>
             </div>
           )}
@@ -167,7 +164,7 @@ export default async function Beranda() {
               { ikon: <Camera className="size-4" aria-hidden />, teks: "Cek kegiatan di lokasi, lalu tandai sesuai atau tidak sesuai." },
               { ikon: <ShieldCheck className="size-4" aria-hidden />, teks: "Bertanya atau melapor tanpa nama. Kontak Anda tidak pernah ditampilkan." },
             ]}
-            aksi={<Magnet><Link href="/desa" className={tombol("utama", "md")}>Cari desa saya <ArrowRight className="size-4" aria-hidden /></Link></Magnet>}
+            aksi={<Link href="/desa" className={tombol("utama", "md")}>Cari desa saya <ArrowRight className="size-4" aria-hidden /></Link>}
           />
           <Peran
             ikon={<Landmark className="size-6" aria-hidden />}

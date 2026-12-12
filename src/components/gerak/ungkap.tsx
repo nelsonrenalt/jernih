@@ -12,7 +12,7 @@ type Props<T extends ElementType> = {
 
 /**
  * Anak-anak langsung muncul berurutan saat daftar masuk layar: naik sedikit
- * dari kabur ke tajam, seperti peta yang mulai fokus. Isi tetap terlihat bila
+ * sambil memudar masuk. Isi tetap terlihat bila
  * skrip gagal atau gerak dikurangi, karena keadaan awalnya hanya diatur skrip.
  */
 export function Ungkap<T extends ElementType = "div">({ as, children, jeda = 0.07, className = "", ...rest }: Props<T> & { className?: string }) {
@@ -25,13 +25,12 @@ export function Ungkap<T extends ElementType = "div">({ as, children, jeda = 0.0
       if (!el || !bolehGerak()) return;
       const anak = Array.from(el.children);
       gsap.from(anak, {
-        y: 28,
+        y: 20,
         autoAlpha: 0,
-        filter: "blur(6px)",
         duration: 0.8,
         ease: "expo.out",
         stagger: { amount: Math.min(0.45, jeda * anak.length) },
-        clearProps: "filter,transform",
+        clearProps: "transform",
         scrollTrigger: { trigger: el, start: "top 88%", once: true },
       });
     },

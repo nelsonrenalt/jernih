@@ -5,8 +5,8 @@ import { Pause, Play } from "lucide-react";
 
 /**
  * Pita berjalan berisi fakta singkat, seperti selotip di atas lembar peta.
- * - Berhenti saat disorot kursor/fokus, saat keluar layar, dan bisa dijeda
- *   permanen lewat tombol (WCAG 2.2.2: konten bergerak harus bisa dihentikan).
+ * - Bisa dijeda lewat tombol (WCAG 2.2.2: konten bergerak harus bisa dihentikan),
+ *   dan berhenti sendiri saat keluar layar agar hemat baterai.
  * - Saat gerak dikurangi, pita diam dan tombol jeda disembunyikan.
  * - Salinan kedua (agar putaran mulus) disembunyikan dari pembaca layar.
  */
@@ -17,7 +17,7 @@ export function PitaFakta({ butir }: { butir: string[] }) {
   useEffect(() => {
     const el = akar.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-luar", !e.isIntersecting));
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-luar", !e.isIntersecting), { rootMargin: "80px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
