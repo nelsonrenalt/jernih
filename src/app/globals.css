@@ -554,6 +554,9 @@ html[data-kontras="tinggi"] .butir::before {
 
 /* Leaflet: ikut tema */
 .leaflet-container {
+  /* pane Leaflet ber-z-index 400; tanpa isolasi, tile bisa menimpa header lengket */
+  isolation: isolate;
+  z-index: 0;
   font-family: var(--font-sans) !important;
   background: var(--surface-2) !important;
 }
