@@ -1,19 +1,26 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { tombol } from "@/components/ui/tombol";
+import { LayarGalat } from "@/components/galat/layar-galat";
 
 export default function TidakDitemukan() {
   return (
-    <div className="relative overflow-hidden">
-      <div className="kontur absolute inset-0 text-contour/20" aria-hidden />
-      <div className="relative mx-auto max-w-lg px-4 py-24 text-center">
-        <p className="label-peta text-contour-ink">404 · Titik tidak ada di peta</p>
-        <h1 className="mt-3 text-3xl font-bold">Halaman tidak ditemukan</h1>
-        <p className="mt-2 text-ink-2">Mungkin alamatnya salah ketik, atau halaman ini sudah dipindahkan.</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <Link href="/" className={tombol("utama", "md")}>Ke beranda</Link>
-          <Link href="/desa" className={tombol("kedua", "md")}>Cari desa</Link>
-        </div>
-      </div>
-    </div>
+    <LayarGalat
+      label="Titik tidak ada di peta"
+      judul="Halaman tidak ditemukan"
+      aksi={
+        <>
+          <Link href="/desa" className={tombol("utama", "md")}>
+            <Search className="size-4" aria-hidden /> Cari desa
+          </Link>
+          <Link href="/" className={tombol("kedua", "md")}>
+            Ke beranda
+          </Link>
+        </>
+      }
+      catatan="Membuka dari kode QR papan proyek? Kegiatan itu mungkin sudah diperbarui. Cari desanya untuk melihat data terbaru."
+    >
+      <p>Mungkin alamatnya salah ketik, atau halaman ini sudah dipindahkan.</p>
+    </LayarGalat>
   );
 }
