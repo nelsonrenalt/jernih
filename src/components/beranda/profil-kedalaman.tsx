@@ -62,7 +62,7 @@ export function ProfilKedalaman() {
             {i < LAPISAN.length - 1 && <span className="garis-tegak absolute left-[21px] top-12 h-[calc(100%-3rem)] w-px border-l-2 border-dashed border-contour/60 md:hidden" aria-hidden />}
             <span
               className="titik-lapis relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-2 border-surface text-white shadow-card md:translate-y-[var(--turun)]"
-              style={{ background: `color-mix(in oklab, var(--water) ${40 + i * 20}%, var(--forest))` }}
+              style={{ background: `color-mix(in oklab, #1f63a8 ${40 + i * 20}%, #1b4636)` }}
             >
               <Ikon className="size-5" aria-hidden />
             </span>

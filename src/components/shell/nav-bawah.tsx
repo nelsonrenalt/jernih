@@ -28,7 +28,7 @@ export function NavBawah() {
                   on ? "text-hutan" : "text-ink-3 hover:text-ink"
                 }`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-sawah" : ""}`}>
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${on ? "bg-sawah text-forest" : ""}`}>
                   <Ikon className="size-5" aria-hidden strokeWidth={on ? 2.4 : 2} />
                 </span>
                 {m.label}

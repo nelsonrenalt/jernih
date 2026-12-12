@@ -372,6 +372,10 @@ h2 {
 html[data-tema="gelap"] .latar-kontur .sorot {
   background: radial-gradient(460px circle at var(--sx, 50%) var(--sy, 40%), color-mix(in oklab, var(--sawah) 12%, transparent), transparent 70%);
 }
+/* Di tema gelap garis kontur coklat terlalu menonjol: diredam agar teks tetap jadi fokus */
+html[data-tema="gelap"] .latar-kontur .lapis {
+  opacity: 0.55;
+}
 html[data-kontras="tinggi"] .latar-kontur {
   display: none;
 }
@@ -535,6 +539,13 @@ html[data-kontras="tinggi"] .butir::before {
 }
 .leaflet-control-attribution {
   font-size: 10px !important;
+}
+html[data-tema="gelap"] .leaflet-control-attribution {
+  background: rgb(14 25 22 / 0.85) !important;
+  color: #c7d3cd !important;
+}
+html[data-tema="gelap"] .leaflet-control-attribution a {
+  color: #9cc8f2 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

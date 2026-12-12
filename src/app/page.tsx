@@ -42,12 +42,15 @@ export default async function Beranda() {
             <div className="muncul mt-8 max-w-xl [animation-delay:350ms]">
               <CariDesaCepat desa={semua.map((d) => ({ slug: d.desa.slug, nama: d.desa.nama, kecamatan: d.desa.kecamatan }))} />
             </div>
-            <div className="muncul mt-5 flex flex-wrap items-center gap-2 [animation-delay:450ms]">
-              <Link href="/lapor" className={tombol("kedua", "md")}>
-                <MessageSquareText className="size-4" aria-hidden /> Kirim pertanyaan atau laporan
+            <div className="muncul mt-4 grid grid-cols-2 gap-2 [animation-delay:450ms] sm:mt-5 sm:flex sm:flex-wrap sm:items-center">
+              <Link href="/lapor" className={tombol("kedua", "md", "max-sm:px-3")}>
+                <MessageSquareText className="size-4" aria-hidden />
+                <span className="sm:hidden">Tanya / lapor</span>
+                <span className="max-sm:hidden">Kirim pertanyaan atau laporan</span>
               </Link>
-              <Link href="/lacak" className={tombol("hantu", "md")}>
-                Lacak laporan saya
+              <Link href="/lacak" className={tombol("hantu", "md", "max-sm:px-3 max-sm:ring-1 max-sm:ring-inset max-sm:ring-line")}>
+                <span className="sm:hidden">Lacak laporan</span>
+                <span className="max-sm:hidden">Lacak laporan saya</span>
               </Link>
             </div>
           </div>
@@ -132,7 +135,7 @@ export default async function Beranda() {
               mengecek ke lokasi, dan setiap pertanyaan tercatat sampai dijawab.
             </p>
           </div>
-          <Ungkap as="ul" className="grid gap-px overflow-hidden rounded-[22px] border border-forest-ink/15 bg-forest-ink/15 sm:grid-cols-2">
+          <Ungkap as="ul" className="grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-forest-ink/15 bg-forest-ink/15">
             <Fakta angka="Rp609 T" teks="Dana Desa yang sudah disalurkan pemerintah pusat sepanjang 2015–2024." sumber="Kemenkeu, 2024" />
             <Fakta angka="#1" teks="Desa menjadi sektor dengan kasus korupsi terbanyak pada 2023 dan 2024." sumber="ICW, Tren Penindakan Korupsi" />
             <Fakta angka="187" teks="Kasus korupsi di sektor desa sepanjang 2023, naik dari 17 kasus pada 2016." sumber="ICW, 2024" />
@@ -207,7 +210,7 @@ export default async function Beranda() {
               {semua.length} desa · <Rp nilai={totalDana} /> dana dipantau · {totalBendera} kegiatan perlu perhatian
             </p>
           </div>
-          <Link href="/desa" className={tombol("hantu", "md")}>
+          <Link href="/desa" className={tombol("hantu", "md", "max-sm:-ml-4")}>
             Semua desa <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
@@ -237,12 +240,12 @@ export default async function Beranda() {
 
 function Fakta({ angka, teks, sumber }: { angka: string; teks: string; sumber: string }) {
   return (
-    <li className="bg-forest p-6">
-      <p className="angka text-4xl font-bold tracking-[-0.03em] text-sawah sm:text-5xl">
+    <li className="flex flex-col bg-forest p-4 sm:p-6">
+      <p className="angka text-[1.7rem] font-bold leading-tight tracking-[-0.03em] text-sawah sm:text-5xl">
         <AngkaHitung nilai={angka} />
       </p>
-      <p className="mt-3 text-white">{teks}</p>
-      <p className="mt-2 text-sm text-forest-ink-2">Sumber: {sumber}</p>
+      <p className="mt-2 flex-1 text-[0.9rem] leading-snug text-white sm:mt-3 sm:text-base sm:leading-normal">{teks}</p>
+      <p className="mt-2 text-xs text-forest-ink-2 sm:text-sm">Sumber: {sumber}</p>
     </li>
   );
 }

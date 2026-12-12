@@ -3,7 +3,7 @@ import { TandaJernih } from "@/components/logo";
 
 export function Kaki() {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-forest text-forest-ink">
+    <footer className="relative mt-16 overflow-hidden bg-forest pb-20 text-forest-ink md:pb-0">
       <div className="kontur-pita absolute inset-0 text-forest-ink/[0.07]" aria-hidden />
       <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>

@@ -70,7 +70,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Langsung ke isi
         </a>
         <Kepala />
-        <main id="isi" className="flex-1 pb-24 md:pb-0">
+        <main id="isi" className="flex-1">
           {children}
         </main>
         <Kaki />
