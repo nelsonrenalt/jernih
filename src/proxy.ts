@@ -18,9 +18,8 @@ export async function proxy(request: NextRequest) {
   if (!data.user && request.nextUrl.pathname.startsWith("/dasbor")) {
     return NextResponse.redirect(new URL("/masuk", request.url));
   }
-  if (data.user && request.nextUrl.pathname === "/masuk") {
-    return NextResponse.redirect(new URL("/dasbor", request.url));
-  }
+  // /masuk tidak dialihkan diam-diam: halaman itu sendiri menjelaskan bahwa sesi
+  // masih aktif dan memberi pilihan lanjut ke dasbor atau keluar.
   return response;
 }
 

@@ -41,6 +41,13 @@ export async function keluar() {
   redirect("/");
 }
 
+/** Keluar lalu kembali ke halaman masuk, untuk berganti akun. */
+export async function keluarGantiAkun() {
+  const sb = await supabaseSesi();
+  await sb.auth.signOut();
+  redirect("/masuk");
+}
+
 // ---------------------------------------------------------------------------
 // Anggaran
 // ---------------------------------------------------------------------------
