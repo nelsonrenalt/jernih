@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, HelpCircle, Loader2, MapPin, ShieldCheck, TriangleAlert, Hammer, Lightbulb, UserRound, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Link2, MessageCircle, Smartphone, HelpCircle, Loader2, MapPin, ShieldCheck, TriangleAlert, Hammer, Lightbulb, UserRound, Search } from "lucide-react";
 import { kirimLaporan } from "@/lib/aksi/publik";
 import { KATEGORI_LAPORAN } from "@/lib/istilah";
 import type { KategoriLaporan } from "@/lib/types";
 import { InputFoto } from "@/components/ui/input-foto";
 import { TombolDikte } from "@/components/ui/tombol-dikte";
 import { tombol } from "@/components/ui/tombol";
+import { hapusLaporan, simpanLaporan } from "@/lib/laporan-saya";
 
 const POLA_PRIBADI = /[\w.+-]+@[\w-]+\.\w|(?<!\d)\d{10,16}(?!\d)|(?:\+?62|0)8[\d\s.-]{7,13}\d/;
 
@@ -119,7 +120,7 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
     requestAnimationFrame(() => document.getElementById("judul-langkah")?.focus());
   }
 
-  if (hasil?.ok && hasil.data) return <Berhasil kode={hasil.data.kode} desaSlug={d?.slug} />;
+  if (hasil?.ok && hasil.data) return <Berhasil kode={hasil.data.kode} desaSlug={d?.slug} desaNama={d?.nama} judul={judul.trim()} />;
 
   const galatServer = hasil && !hasil.ok ? hasil : null;
 
@@ -347,26 +348,55 @@ function Ringkas({ label, nilai, ubah }: { label: string; nilai: string; ubah: (
   );
 }
 
-function Berhasil({ kode, desaSlug }: { kode: string; desaSlug?: string }) {
-  const [tersalin, setTersalin] = useState(false);
+function Berhasil({ kode, desaSlug, desaNama, judul }: { kode: string; desaSlug?: string; desaNama?: string; judul: string }) {
+  const [tersalin, setTersalin] = useState<"kode" | "tautan" | null>(null);
+  const [simpan, setSimpan] = useState(true);
+  const tautan = typeof window !== "undefined" ? `${window.location.origin}/lacak/${kode}` : `/lacak/${kode}`;
+
+  // Simpan otomatis di perangkat ini supaya warga tidak perlu mengingat kode.
+  // Bisa dimatikan bila HP dipakai bersama (pelapor mungkin tidak ingin ketahuan).
+  useEffect(() => {
+    if (simpan) simpanLaporan({ kode, judul, desa: desaNama, waktu: new Date().toISOString() });
+    else hapusLaporan(kode);
+  }, [simpan, kode, judul, desaNama]);
+
+  const salin = async (teks: string, jenis: "kode" | "tautan") => {
+    try {
+      await navigator.clipboard.writeText(teks);
+      setTersalin(jenis);
+    } catch {}
+  };
+  const pesanWa = `Laporan Jernih saya (${kode}). Buka untuk melihat jawaban desa: ${tautan}`;
+
   return (
     <div className="muncul mt-8 rounded-card border border-ok/30 bg-surface p-6 text-center shadow-pop sm:p-8" role="status">
       <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok-tint text-ok"><Check className="size-7" strokeWidth={3} aria-hidden /></span>
       <h2 className="mt-4 text-2xl font-bold">Terkirim. Terima kasih!</h2>
-      <p className="mt-2 text-ink-2">Simpan kode di bawah ini untuk melihat jawaban perangkat desa.</p>
+      <p className="mt-2 text-ink-2">
+        {simpan
+          ? "Anda tidak perlu mencatat apa pun. Laporan ini sudah tersimpan di HP ini; buka menu Lacak kapan saja untuk melihat jawabannya."
+          : "Laporan tidak disimpan di HP ini. Simpan tautan atau kode di bawah agar bisa melihat jawabannya nanti."}
+      </p>
       <p className="angka mx-auto mt-5 w-fit rounded-md border-2 border-dashed border-hutan bg-sawah-tint px-6 py-3 font-mono text-3xl font-semibold tracking-wider text-hutan">{kode}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <button
-          type="button"
-          onClick={async () => {
-            try { await navigator.clipboard.writeText(kode); setTersalin(true); } catch {}
-          }}
-          className={tombol("kedua", "md")}
-        >
-          {tersalin ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {tersalin ? "Kode tersalin" : "Salin kode"}
+        <Link href={`/lacak/${kode}`} className={tombol("utama", "md")}>Lihat status laporan</Link>
+        <a href={`https://wa.me/?text=${encodeURIComponent(pesanWa)}`} target="_blank" rel="noopener noreferrer" className={tombol("kedua", "md")}>
+          <MessageCircle className="size-4" aria-hidden /> Simpan ke WhatsApp
+        </a>
+        <button type="button" onClick={() => salin(tautan, "tautan")} className={tombol("kedua", "md")}>
+          {tersalin === "tautan" ? <Check className="size-4" aria-hidden /> : <Link2 className="size-4" aria-hidden />} {tersalin === "tautan" ? "Tautan tersalin" : "Salin tautan"}
         </button>
-        <Link href={`/lacak/${kode}`} className={tombol("utama", "md")}>Lacak laporan ini</Link>
+        <button type="button" onClick={() => salin(kode, "kode")} className={tombol("hantu", "md")}>
+          {tersalin === "kode" ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {tersalin === "kode" ? "Kode tersalin" : "Salin kode"}
+        </button>
       </div>
+      <label className="mx-auto mt-6 flex max-w-md cursor-pointer items-start gap-3 rounded-md bg-paper p-3.5 text-left">
+        <input type="checkbox" checked={simpan} onChange={(e) => setSimpan(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--hutan)]" />
+        <span>
+          <span className="flex items-center gap-1.5 font-semibold"><Smartphone className="size-4" aria-hidden /> Ingat laporan ini di HP ini</span>
+          <span className="block text-sm text-ink-2">Matikan bila HP ini juga dipakai orang lain. Data hanya tersimpan di HP Anda, tidak dikirim ke mana pun.</span>
+        </span>
+      </label>
       {desaSlug && (
         <Link href={`/desa/${desaSlug}#pertanyaan`} className="mt-5 inline-block font-semibold text-water hover:underline">Kembali ke halaman desa</Link>
       )}

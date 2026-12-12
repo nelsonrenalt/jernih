@@ -7,6 +7,7 @@ import { tanggal } from "@/lib/format";
 import { UtasLaporan } from "@/components/laporan/utas-laporan";
 import { tombol } from "@/components/ui/tombol";
 import type { StatusLaporan } from "@/lib/types";
+import { IngatLaporan } from "@/components/laporan/daftar-laporan-saya";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Status laporan", robots: { index: false } };
@@ -33,6 +34,7 @@ export default async function HalamanStatus({ params }: { params: Promise<{ kode
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <IngatLaporan kode={laporan.kode} judul={laporan.judul} desa={desa?.nama} waktu={laporan.created_at} />
       <p className="label-peta text-contour-ink">Laporan {laporan.kode}</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight">{STATUS_LAPORAN[laporan.status].label}</h1>
       <p className="mt-1 text-lg text-ink-2">{STATUS_LAPORAN[laporan.status].jelas}</p>

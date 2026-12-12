@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SearchCheck } from "lucide-react";
 import { tombol } from "@/components/ui/tombol";
+import { DaftarLaporanSaya } from "@/components/laporan/daftar-laporan-saya";
 
 export const metadata: Metadata = { title: "Lacak laporan" };
 
@@ -17,10 +18,11 @@ export default function HalamanLacak() {
     <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
       <span className="grid size-14 place-items-center rounded-full bg-forest text-sawah"><SearchCheck className="size-7" aria-hidden /></span>
       <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Lacak laporan</h1>
-      <p className="mt-2 text-lg text-ink-2">Masukkan kode yang Anda dapat setelah mengirim laporan untuk melihat statusnya dan jawaban perangkat desa.</p>
+      <p className="mt-2 text-lg text-ink-2">Lihat status laporan Anda dan jawaban perangkat desa.</p>
+      <DaftarLaporanSaya />
       <form action={cari} className="mt-8">
-        <label htmlFor="kode" className="font-semibold">Kode laporan</label>
-        <p className="text-sm text-ink-3">Contoh: JRN-7K2Q9A</p>
+        <label htmlFor="kode" className="font-semibold">Punya kode laporan?</label>
+        <p className="text-sm text-ink-3">Misalnya dari HP lain. Cukup 6 huruf/angkanya, contoh: 7K2Q9A. Huruf besar atau kecil sama saja.</p>
         <div className="mt-2 flex gap-2">
           <input
             id="kode"
