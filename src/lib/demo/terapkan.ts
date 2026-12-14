@@ -33,9 +33,8 @@ async function kosongkanBukti(db: SupabaseClient) {
 }
 
 /**
- * Menghapus seluruh data desa lalu mengisi ulang data simulasi.
- * idAkunAda: bila dipanggil dari dasbor, akun demo sudah ada; sandinya tidak
- * diubah agar sesi pengguna yang sedang masuk tidak terputus.
+ * Hapus semua data desa lalu isi ulang data simulasi.
+ * Kalau dari dasbor, sandi akun demo nggak diubah biar sesi yang lagi aktif nggak putus.
  */
 export async function terapkanDemo(db: SupabaseClient, sandi: string, sekarang = new Date(), idAkunAda?: string) {
   const paket = buatDataDemo(sekarang);

@@ -4,10 +4,7 @@ import { useState } from "react";
 import { Share2, Check, Printer } from "lucide-react";
 import { tombol } from "@/components/ui/tombol";
 
-/**
- * Bagikan halaman: memakai menu bagikan bawaan HP bila ada (WhatsApp, dll),
- * dan WhatsApp langsung di komputer. Tautan juga bisa disalin.
- */
+// pakai share bawaan HP kalau ada, kalau nggak ke WhatsApp
 export function TombolBagikan({ judul, teks }: { judul: string; teks: string }) {
   const [tersalin, setTersalin] = useState(false);
 
@@ -18,7 +15,7 @@ export function TombolBagikan({ judul, teks }: { judul: string; teks: string }) 
         await navigator.share({ title: judul, text: teks, url });
         return;
       } catch {
-        return; // dibatalkan pengguna
+        return; // user batal
       }
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(`${teks}\n${url}`)}`, "_blank", "noopener,noreferrer");

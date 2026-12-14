@@ -1,14 +1,10 @@
 @import "tailwindcss";
 
 /*
- * Jernih: bahasa visual "lembar peta survei".
- * Setiap tinta punya satu tugas tetap di seluruh layar:
- *   hutan  = cangkang (header, navigasi aktif)
- *   air    = semua yang bisa diklik
- *   kontur = garis bantu & ornamen kontur
- *   sawah  = sorotan / pilihan
- *   merah  = HANYA bendera merah
- */
+  Tugas tiap warna:
+  hutan = header/navigasi, air = yang bisa diklik, kontur = garis & ornamen,
+  sawah = sorotan/pilihan, merah = khusus bendera merah
+*/
 :root {
   --paper: #f2f5f0;
   --surface: #ffffff;
@@ -51,7 +47,7 @@
   --on-flag: #ffffff;
   color-scheme: light;
 
-  /* seri data: urutan tetap, lolos uji buta warna */
+  /* warna seri grafik, aman untuk buta warna */
   --seri-1: #2069b5;
   --seri-2: #c46b1e;
   --seri-3: #0e8c72;
@@ -65,7 +61,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Tema gelap: dipilih warga lewat panel "Tampilan" (atau mengikuti HP) */
+/* Tema gelap */
 html[data-tema="gelap"] {
   color-scheme: dark;
   --paper: #0e1916;
@@ -105,11 +101,7 @@ html[data-tema="gelap"] {
   --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
 }
 
-/*
- * Mode ramah buta warna: merah-hijau diganti pasangan jingga-biru kehijauan
- * (palet Okabe-Ito) yang tetap terbedakan pada protanopia, deuteranopia, dan
- * tritanopia. Status selalu disertai ikon dan teks, tidak hanya warna.
- */
+/* Buta warna: merah-hijau diganti jingga-biru (Okabe-Ito) */
 html[data-warna="buta-warna"] {
   --flag: #b84a00;
   --flag-tint: #fbeadf;
@@ -127,7 +119,7 @@ html[data-tema="gelap"][data-warna="buta-warna"] {
   --warn-tint: #2a2140;
 }
 
-/* Kontras tinggi: teks hitam pekat di atas putih (atau sebaliknya), hiasan disembunyikan */
+/* Kontras tinggi */
 html[data-kontras="tinggi"] {
   --paper: #ffffff;
   --surface: #ffffff;
@@ -223,7 +215,7 @@ html[data-kontras="tinggi"] :focus-visible {
   --shadow-pop: var(--shadow-2);
 }
 
-/* Huruf besar: dipilih warga lewat tombol "Aa" */
+/* Ukuran huruf */
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
@@ -236,7 +228,7 @@ html[data-huruf="sangat-besar"] {
   font-size: 137.5%;
 }
 
-/* Jarak lega (WCAG 1.4.12): membantu penyandang disleksia & penglihatan lemah */
+/* Jarak lega (WCAG 1.4.12) */
 html[data-jarak="lega"] body,
 html[data-jarak="lega"] body :where(p, li, dd, dt, label, span, a, button, input, textarea, td, th, h1, h2, h3, h4) {
   line-height: 1.8 !important;
@@ -247,14 +239,14 @@ html[data-jarak="lega"] p {
   margin-bottom: 0.6em;
 }
 
-/* Garis bawah tautan: tautan tidak hanya dibedakan lewat warna */
+/* Garis bawah tautan */
 html[data-tautan="garis"] a:not([class*="bg-"]) {
   text-decoration: underline !important;
   text-decoration-thickness: 2px !important;
   text-underline-offset: 0.2em;
 }
 
-/* Matikan animasi: dipilih sendiri, atau mengikuti pengaturan HP */
+/* Matikan animasi */
 html[data-gerak="kurang"] *,
 html[data-gerak="kurang"] *::before,
 html[data-gerak="kurang"] *::after {
@@ -273,7 +265,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* tidak pernah ada geser ke samping di layar sempit */
+/* jangan sampai ada scroll ke samping di HP */
 html,
 body {
   overflow-x: clip;
@@ -283,7 +275,7 @@ svg,
 video {
   max-width: 100%;
 }
-/* penanda peta berada di wadah 0 px; batas lebar di atas akan menyusutkannya */
+/* marker leaflet ada di wadah 0px, kena max-width di atas jadi mengecil */
 .leaflet-container svg,
 .leaflet-container img {
   max-width: none;
@@ -315,7 +307,7 @@ a {
   text-decoration-thickness: 1px;
 }
 
-/* Judul halaman dan bagian memakai serif peta; teks isi tetap Atkinson (paling mudah dibaca). */
+/* judul pakai serif, isi tetap Atkinson */
 h1,
 h2 {
   font-family: var(--font-display);
@@ -325,13 +317,12 @@ h2 {
   text-wrap: balance;
 }
 
-/* angka selalu tabular agar kolom rupiah sejajar */
+/* angka tabular biar kolom rupiah lurus */
 .angka {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 
-/* label tempat bergaya peta: huruf kapital renggang */
 .label-peta {
   font-size: 0.75rem;
   font-weight: 700;
@@ -353,8 +344,7 @@ h2 {
   pointer-events: none;
 }
 
-/* Latar kontur yang ikut kursor (lihat latar-kontur.tsx) */
-/* batasi gambar ulang latar agar tidak merembet ke seluruh halaman */
+/* latar kontur hero, lihat latar-kontur.tsx */
 .latar-kontur {
   contain: layout paint;
 }
@@ -376,7 +366,7 @@ h2 {
 html[data-tema="gelap"] .latar-kontur .sorot {
   background: radial-gradient(460px circle at var(--sx, 50%) var(--sy, 40%), color-mix(in oklab, var(--sawah) 12%, transparent), transparent 70%);
 }
-/* Di tema gelap garis kontur coklat terlalu menonjol: diredam agar teks tetap jadi fokus */
+/* di tema gelap garisnya terlalu nonjol */
 html[data-tema="gelap"] .latar-kontur .lapis {
   opacity: 0.55;
 }
@@ -384,11 +374,10 @@ html[data-kontras="tinggi"] .latar-kontur {
   display: none;
 }
 
-/* Judul hero: disembunyikan sampai skrip membelahnya per baris (cegah kedip).
-   Bila skrip gagal, animasi cadangan menampilkannya lagi setelah 1,2 detik. */
+/* judul hero disembunyiin dulu sampai SplitText jalan, biar nggak kedip */
 html.siap-gerak [data-belah] {
   visibility: hidden;
-  /* cadangan bila skrip lambat dimuat */
+  /* jaga-jaga kalau JS telat */
   animation: tampil-cadangan 0s 0.7s forwards;
 }
 @keyframes tampil-cadangan {
@@ -409,8 +398,7 @@ html.siap-gerak [data-belah] {
 .pita-jalan {
   animation: pita 70s linear infinite;
 }
-/* berhenti hanya bila dijeda lewat tombol, saat keluar layar, atau saat isinya
-   difokus dengan keyboard (bukan saat sekadar disorot kursor) */
+/* berhenti kalau dijeda, di luar layar, atau ada fokus keyboard di dalamnya */
 .pita:has(:focus-visible) .pita-jalan,
 [data-luar] .animate-pulse,
 .pita[data-jeda] .pita-jalan,
@@ -427,16 +415,14 @@ html[data-gerak="kurang"] .pita-tombol {
   .pita-tombol { display: none; }
 }
 
-/* ------------------------------------------------------------------ */
-/* Tombol: pill hutan + kancing panah lime (lihat components/ui/tombol) */
-/* ------------------------------------------------------------------ */
+/* Tombol (varian di components/ui/tombol.ts) */
 .tbl {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
-/* ikon panah di akhir tombol menjadi kancing bulat yang meluncur saat disorot */
+/* panah di ujung tombol jadi bulatan lime */
 .tbl > svg:last-child:not(:first-child) {
   box-sizing: content-box;
   padding: 0.3rem;
@@ -456,7 +442,7 @@ html[data-gerak="kurang"] .pita-tombol {
   background: var(--hutan);
   color: var(--on-hutan);
 }
-/* kilau yang menyapu sekali saat disorot */
+/* kilap lewat sekali pas hover */
 .tbl-utama::after {
   content: "";
   position: absolute;
@@ -489,7 +475,7 @@ html[data-kontras="tinggi"] .tbl-kedua {
   .tbl { border: 2px solid ButtonText; }
 }
 
-/* Butiran film halus untuk bagian gelap (premium, bukan ramai) */
+/* tekstur bintik untuk bagian gelap */
 .butir::before {
   content: "";
   position: absolute;
@@ -574,7 +560,7 @@ html[data-tema="gelap"] .leaflet-control-attribution a {
   }
 }
 
-/* Cetak: hanya isi halaman, tanpa navigasi dan hiasan; tautan ditulis alamatnya */
+/* Cetak: tanpa navigasi & hiasan */
 @media print {
   header.sticky,
   footer,
@@ -632,7 +618,7 @@ html[data-tema="gelap"] .leaflet-control-attribution a {
   }
 }
 
-/* Stabilo lime di kata kunci judul: tergores sekali setelah judul muncul */
+/* stabilo */
 .stabilo {
   background: linear-gradient(var(--sawah), var(--sawah)) no-repeat 0 72% / 100% 0.3em;
   -webkit-box-decoration-break: clone;
@@ -651,7 +637,7 @@ html[data-kontras="tinggi"] .stabilo {
   text-decoration: underline 0.12em var(--ink);
 }
 
-/* Stiker kecil miring, seperti label tempel di atas peta */
+/* stiker */
 .stiker {
   display: inline-flex;
   align-items: center;
@@ -666,7 +652,7 @@ html[data-kontras="tinggi"] .stabilo {
   box-shadow: 0 2px 4px rgb(20 36 32 / 0.12), 0 8px 18px -8px rgb(20 36 32 / 0.35);
 }
 
-/* Penulisan rupiah: ringkas (bawaan) atau lengkap, lihat components/ui/rp.tsx */
+/* rupiah ringkas/lengkap (components/ui/rp.tsx) */
 .rp-lengkap {
   display: none;
 }
@@ -677,7 +663,7 @@ html[data-angka="lengkap"] .rp-lengkap {
   display: inline;
 }
 
-/* Hemat kuota: hiasan bergerak ikut berhenti (hemat baterai di HP) */
+/* hemat kuota */
 html[data-hemat="ya"] .pita-jalan {
   animation-play-state: paused !important;
 }

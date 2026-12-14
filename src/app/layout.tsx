@@ -22,7 +22,7 @@ const atkinsonMono = Atkinson_Hyperlegible_Mono({
   display: "swap",
 });
 
-// Judul: serif ramping bergaya label peta topografi lama
+// font judul
 const spectral = Spectral({
   variable: "--font-spectral",
   subsets: ["latin"],
@@ -53,7 +53,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Skrip kecil sebelum render agar pilihan tampilan (huruf, tema, warna) tidak berkedip
+// pasang pilihan tampilan sebelum render, biar nggak kedip
 const skripTampilan = `try{var d=document.documentElement,s=localStorage,t=s.getItem("jernih-tema");d.dataset.tema=t==="gelap"||(t!=="terang"&&matchMedia("(prefers-color-scheme: dark)").matches)?"gelap":"terang";["huruf","warna","kontras","jarak","tautan","gerak","angka","hemat"].forEach(function(k){var v=s.getItem("jernih-"+k);if(v&&v!=="biasa")d.dataset[k]=v});if(d.dataset.gerak!=="kurang"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("siap-gerak")}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

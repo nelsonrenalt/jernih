@@ -27,7 +27,7 @@ const LANGKAH = [
   { judul: "Cek di lokasi", teks: "Sedang di dekat lokasi? Pilih apa yang Anda lihat, tandai lokasi, lalu kirim. Tanpa nama." },
 ];
 
-/** Skala miniatur: layar asli selebar 375 px diperkecil agar muat di bingkai 280 px. */
+// layar asli 375px, dikecilin biar muat di bingkai 280px
 const LEBAR = 375;
 const SKALA = 280 / LEBAR;
 
@@ -39,12 +39,8 @@ type Props = {
 };
 
 /**
- * Panduan singkat berupa miniatur layar Jernih yang bergerak sendiri, seperti "stories".
- * - Diputar sekali (tidak berulang terus), hanya saat bagian ini terlihat.
- * - Setiap langkah bisa dipilih langsung; ada tombol jeda dan putar ulang.
- * - Saat gerak dikurangi: tidak diputar otomatis, setiap layar langsung tampil
- *   dalam keadaan akhirnya.
- * Miniatur layar disembunyikan dari pembaca layar; teks langkah sudah menjelaskannya.
+ * Panduan 4 langkah pakai miniatur layar asli. Diputar sekali pas kelihatan,
+ * bisa dijeda/dipilih per langkah. Kalau animasi dimatikan langsung tampil hasil akhirnya.
  */
 export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: Props) {
   const akar = useRef<HTMLDivElement>(null);
@@ -56,7 +52,7 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
   const [mulai, setMulai] = useState(false);
   const terlihat = useRef(false);
 
-  // mulai saat pertama kali terlihat; jeda otomatis saat keluar layar
+  // mulai pas pertama kelihatan, jeda kalau udah lewat
   useEffect(() => {
     const el = akar.current;
     if (!el) return;
@@ -106,7 +102,7 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
         t.progress(1, true).pause();
         return;
       }
-      // saat dijeda atau dipilih manual, tampilkan layar dalam keadaan akhirnya
+      // dijeda / dipilih manual -> langsung keadaan akhir
       if (main && terlihat.current) t.play();
       else t.progress(1, true).pause();
       return () => t.kill();
@@ -140,7 +136,6 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
 
   return (
     <div ref={akar} className="mt-10 grid items-center gap-10 lg:grid-cols-[1fr_300px] lg:gap-16">
-      {/* daftar langkah */}
       <div className="order-2 lg:order-1">
         <ol className="space-y-2">
           {LANGKAH.map((l, i) => {
@@ -184,7 +179,7 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
         </div>
       </div>
 
-      {/* miniatur layar ponsel */}
+      {/* miniatur hp */}
       <div className="order-1 mx-auto w-[300px] max-w-full lg:order-2" aria-hidden inert>
         <div className="rounded-[38px] bg-forest p-2.5 shadow-pop ring-1 ring-black/10">
           <div className="relative overflow-hidden rounded-[30px] bg-paper">
@@ -212,10 +207,7 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Alur gerak per layar. Posisi "jari" dihitung saat layar diaktifkan, */
-/* dalam koordinat layar asli (sebelum diperkecil).                    */
-/* ------------------------------------------------------------------ */
+// animasi per layar. posisi jari pakai koordinat layar asli (sebelum dikecilin)
 function posisi(target: Element | null, wadah: HTMLElement) {
   if (!target) return { x: 0, y: 0 };
   const a = target.getBoundingClientRect();
@@ -225,7 +217,7 @@ function posisi(target: Element | null, wadah: HTMLElement) {
 }
 
 function ketuk(t: gsap.core.Timeline, jari: Element | null, wadah: HTMLElement, target: () => Element | null, pada?: string | number) {
-  // posisi dihitung tepat saat jari mulai bergerak (setelah layar bergulir)
+  // hitung posisinya pas jari mau gerak (layar udah selesai scroll)
   const tujuan = { x: 0, y: 0 };
   t.call(() => Object.assign(tujuan, posisi(target(), wadah)), [], pada);
   t.to(jari, { x: () => tujuan.x, y: () => tujuan.y, autoAlpha: 1, duration: 0.7, ease: "power3.inOut" }, ">");
@@ -251,7 +243,7 @@ function buatAlur(i: number, m: HTMLElement, daftarDesa: { nama: string; kecamat
     t.set(q(".contoh"), { autoAlpha: 0 });
     t.to(q(".ketik"), { text: ketikan, duration: 1, ease: "none" }, ">");
     t.to(q(".daftar"), { autoAlpha: 1, y: 0, duration: 0.35 }, "<0.3");
-    // daftar menyempit mengikuti ketikan, seperti di beranda
+    // nyaring sesuai ketikan kayak di beranda
     t.call(() => q(".opsi").forEach((o, n) => ((o as HTMLElement).style.display = n < cocok.length && /sukamaju/i.test(o.textContent ?? "") ? "flex" : "none")), [], ">0.1");
     ketuk(t, jari, m, () => q(".opsi")[0], ">0.3");
     t.to({}, { duration: 0.9 });
@@ -309,7 +301,7 @@ function buatAlur(i: number, m: HTMLElement, daftarDesa: { nama: string; kecamat
   return t;
 }
 
-/* ---------------- miniatur layar: markup sama dengan halaman asli ---------------- */
+// markup-nya disamain dengan halaman aslinya
 function Jari() {
   return (
     <span className="jari pointer-events-none absolute left-0 top-0 z-40 grid size-10 place-items-center rounded-full bg-ink/15 ring-2 ring-ink/50">
@@ -318,7 +310,7 @@ function Jari() {
   );
 }
 
-/** Kepala halaman versi ponsel, sama dengan components/shell/kepala.tsx */
+// header versi hp (lihat shell/kepala.tsx)
 function KepalaMini() {
   return (
     <div className="butir relative z-10 flex h-16 items-center gap-2.5 bg-forest px-4 text-forest-ink">

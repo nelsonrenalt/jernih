@@ -13,7 +13,7 @@ const TEKS: Record<Pola["tingkat"], { judul: string; jelas: string; warna: strin
 export function AnalisisPola({ pola, adaBendera = false }: { pola: Pola; adaBendera?: boolean }) {
   const t = TEKS[pola.tingkat];
   if (adaBendera && pola.tingkat !== "rendah") {
-    // alasannya sudah dijelaskan bendera merah di atas: cukup konfirmasi skornya
+    // alasannya udah ada di bendera merah, di sini cukup skornya
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink-2">
         <Sparkles className="size-4" style={{ color: t.warna }} aria-hidden />
@@ -26,7 +26,7 @@ export function AnalisisPola({ pola, adaBendera = false }: { pola: Pola; adaBend
     );
   }
   if (pola.tingkat === "rendah") {
-    // pola wajar tidak perlu menyita perhatian: cukup satu baris
+    // pola wajar cukup satu baris
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink-2">
         <Sparkles className="size-4 text-ok" aria-hidden />

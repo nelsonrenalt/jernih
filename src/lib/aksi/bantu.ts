@@ -25,7 +25,7 @@ export async function cekLaju(kunci: string, batas: number, menit: number): Prom
   const { count } = await db.from("jejak_aksi").select("id", { count: "exact", head: true }).eq("kunci", kunci).gte("created_at", sejak);
   if ((count ?? 0) >= batas) return false;
   await db.from("jejak_aksi").insert({ kunci });
-  // pembersihan berkala: sidik anti-spam tidak disimpan lebih dari 1 hari
+  // sekalian bersihin data anti-spam yang lebih dari sehari
   if (Math.random() < 0.1) await db.from("jejak_aksi").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
   return true;
 }
@@ -36,13 +36,12 @@ export async function unggahFoto(file: File | null, folder: string): Promise<{ u
   if (!TIPE_FOTO.includes(file.type)) return { url: null, galat: "Foto harus berformat JPG, PNG, atau WEBP." };
   if (file.size > MAKS_FOTO) return { url: null, galat: "Ukuran foto paling besar 5 MB." };
   const buf = Buffer.from(await file.arrayBuffer());
-  // cek tanda tangan berkas, bukan hanya tipe yang dikirim browser
+  // cek isi file, jangan cuma percaya tipe dari browser
   const jpg = buf[0] === 0xff && buf[1] === 0xd8;
   const png = buf[0] === 0x89 && buf[1] === 0x50;
   const webp = buf.subarray(8, 12).toString() === "WEBP";
   if (!jpg && !png && !webp) return { url: null, galat: "Berkas tidak dikenali sebagai foto." };
-  // tulis ulang gambar: membuang metadata EXIF (termasuk lokasi GPS & merek HP),
-  // menormalkan orientasi, memperkecil, dan menolak berkas yang rusak/berbahaya
+  // tulis ulang gambar: buang EXIF (termasuk GPS), rapikan orientasi, perkecil
   let bersih: Buffer;
   try {
     bersih = await sharp(buf, { limitInputPixels: 40_000_000, failOn: "error" })

@@ -6,22 +6,18 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/**
- * Gerak hanya boleh berjalan bila warga tidak meminta gerak dikurangi,
- * baik lewat pengaturan HP (prefers-reduced-motion) maupun lewat panel
- * Tampilan ("Matikan animasi" -> html[data-gerak="kurang"]).
- */
+// false kalau user minta animasi dikurangi (setting HP atau menu Aksesibilitas)
 export function bolehGerak() {
   if (typeof window === "undefined") return false;
   return !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.gerak !== "kurang";
 }
 
-/** Penunjuk halus (mouse/trackpad): efek ikut kursor hanya untuk perangkat ini. */
+// mouse / trackpad
 export function adaKursor() {
   return typeof window !== "undefined" && matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
-/** Kurva keluar eksponensial yang sama dengan --ease-out di CSS. */
+// sama dengan --ease-out di css
 export const LANDAI = "expo.out";
 
 export { gsap, ScrollTrigger, useGSAP };

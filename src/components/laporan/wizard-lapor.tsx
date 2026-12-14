@@ -22,8 +22,7 @@ const IKON_KATEGORI: Record<KategoriLaporan, typeof HelpCircle> = {
   usulan: Lightbulb,
 };
 
-// Draf disimpan di perangkat agar cerita tidak hilang bila sinyal putus atau
-// halaman tertutup. Nama & kontak sengaja tidak ikut disimpan.
+// draf disimpan di HP biar nggak hilang kalau sinyal putus. nama & kontak sengaja nggak ikut
 const KUNCI_DRAF = "jernih-draf-lapor";
 type Draf = { desaId: string; kegiatanId: string; kategori: KategoriLaporan | ""; judul: string; isi: string; anonim: boolean };
 const PERISTIWA_DRAF = "jernih-draf";
@@ -65,7 +64,7 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
   const [drafDiabaikan, setDrafDiabaikan] = useState(false);
   const adaDraf = !drafDipakai && !drafDiabaikan && !judul && !isi && drafAwal.length > 0;
 
-  // simpan draf otomatis setiap ada isian cerita
+  // autosave draf
   useEffect(() => {
     if (!judul && !isi) return;
     const draf: Draf = { desaId, kegiatanId, kategori, judul, isi, anonim };
@@ -130,11 +129,10 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
       className="mt-8"
       noValidate
       onSubmit={(e) => {
-        // hanya boleh terkirim dari langkah ringkasan, setelah warga memeriksa ulang
+        // cuma boleh kirim dari langkah ringkasan
         if (langkah !== LANGKAH.length - 1) e.preventDefault();
       }}
     >
-      {/* nilai terkumpul untuk dikirim */}
       <input type="hidden" name="desa" value={desaId} />
       <input type="hidden" name="kegiatan" value={kegiatanId} />
       <input type="hidden" name="kategori" value={kategori} />
@@ -353,8 +351,7 @@ function Berhasil({ kode, desaSlug, desaNama, judul }: { kode: string; desaSlug?
   const [simpan, setSimpan] = useState(true);
   const tautan = typeof window !== "undefined" ? `${window.location.origin}/lacak/${kode}` : `/lacak/${kode}`;
 
-  // Simpan otomatis di perangkat ini supaya warga tidak perlu mengingat kode.
-  // Bisa dimatikan bila HP dipakai bersama (pelapor mungkin tidak ingin ketahuan).
+  // simpan ke HP biar nggak perlu ingat kode. bisa dimatiin kalau HP-nya dipakai bareng
   useEffect(() => {
     if (simpan) simpanLaporan({ kode, judul, desa: desaNama, waktu: new Date().toISOString() });
     else hapusLaporan(kode);

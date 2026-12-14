@@ -8,10 +8,7 @@ type Props = {
   ringkas?: boolean;
 };
 
-/**
- * Inti pengecekan warga: uang yang sudah keluar dibandingkan dengan
- * pekerjaan yang sudah jadi, ditaruh berdampingan dengan skala yang sama.
- */
+/** Uang keluar vs pekerjaan jadi, skalanya sama biar gampang dibandingin. */
 export function DuaBilah({ anggaran, danaCair, progres, ringkas = false }: Props) {
   const pctUang = persen(danaCair, anggaran);
   const timpang = pctUang - progres >= 25;

@@ -17,7 +17,7 @@ const PetaDalam = dynamic(() => import("./peta-dalam"), {
 type Props = { titik: TitikPeta[]; tinggi?: number; zoom?: number; className?: string; label: string };
 
 export function Peta({ titik, tinggi = 420, zoom, className = "", label }: Props) {
-  // "Hemat kuota": ubin peta (puluhan gambar) baru diunduh setelah warga mengetuk
+  // hemat kuota: tile peta baru diunduh setelah diketuk
   const hemat = useHemat();
   const [izin, setIzin] = useState(false);
   const tunda = hemat && !izin;

@@ -3,10 +3,7 @@
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, bolehGerak } from "./gsap";
 
-/**
- * Angka fakta yang menghitung naik sekali saat terlihat, contohnya "Rp609 T" dan "75 ribu+".
- * Awalan dan akhiran tetap. Pembaca layar langsung mendapat nilai akhirnya.
- */
+/** Angka yang ngitung naik sekali pas kelihatan. Screen reader langsung dapat angka akhirnya. */
 export function AngkaHitung({ nilai, className = "" }: { nilai: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const m = nilai.match(/^(\D*)(\d+)(.*)$/);

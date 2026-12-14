@@ -6,15 +6,11 @@ import { gsap, useGSAP, bolehGerak } from "./gsap";
 type Props<T extends ElementType> = {
   as?: T;
   children: ReactNode;
-  /** jeda antar anak (detik); total dibatasi agar daftar panjang tidak lambat */
+  // jeda antar item (detik)
   jeda?: number;
 } & Omit<ComponentPropsWithoutRef<T>, "as" | "children">;
 
-/**
- * Anak-anak langsung muncul berurutan saat daftar masuk layar: naik sedikit
- * sambil memudar masuk. Isi tetap terlihat bila
- * skrip gagal atau gerak dikurangi, karena keadaan awalnya hanya diatur skrip.
- */
+// item muncul berurutan pas masuk layar. kalau JS gagal isinya tetap kelihatan
 export function Ungkap<T extends ElementType = "div">({ as, children, jeda = 0.07, className = "", ...rest }: Props<T> & { className?: string }) {
   const Tag = (as ?? "div") as ElementType;
   const ref = useRef<HTMLElement>(null);

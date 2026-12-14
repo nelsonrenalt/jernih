@@ -1,16 +1,13 @@
 import { detailDesa } from "@/lib/data";
 import { BIDANG, STATUS_KEGIATAN } from "@/lib/istilah";
 
-/**
- * Data terbuka per desa: /data/<slug>/anggaran.csv, kegiatan.csv, atau semua.json.
- * Hanya kolom publik; tidak ada data pelapor.
- */
+/** Data terbuka per desa (anggaran.csv, kegiatan.csv, semua.json). Cuma kolom publik. */
 export const revalidate = 300;
 
-// cegah formula injection saat CSV dibuka di Excel/Sheets
+// biar sel CSV nggak dibaca sebagai rumus di Excel
 function sel(v: unknown): string {
   let s = v === null || v === undefined ? "" : String(v);
-  // angka (termasuk lintang negatif) dibiarkan apa adanya; hanya teks yang dijaga
+  // angka (termasuk lintang negatif) dibiarkan, yang dijaga cuma teks
   if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

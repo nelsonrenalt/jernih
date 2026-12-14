@@ -59,7 +59,7 @@ export default async function HalamanDetailDesa({ params }: { params: Promise<{ 
 
   return (
     <div>
-      {/* ---------- Kepala desa: lembar peta ---------- */}
+      {/* kepala halaman desa */}
       <section className="relative overflow-hidden border-b border-line bg-surface">
         <div className="kontur-pita absolute inset-0 text-contour/20" aria-hidden />
         <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6">

@@ -15,10 +15,7 @@ const langganOnline = (cb: () => void) => {
   };
 };
 
-/**
- * Halaman gangguan: membedakan "internet putus" dari "gangguan di Jernih",
- * memberi langkah yang jelas, dan mencoba lagi sendiri begitu internet kembali.
- */
+// bedain internet putus vs error dari server, dan coba lagi otomatis pas online
 export default function Galat({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const online = useSyncExternalStore(langganOnline, () => navigator.onLine, () => true);
 
@@ -26,7 +23,6 @@ export default function Galat({ error, reset }: { error: Error & { digest?: stri
     console.error(error);
   }, [error]);
 
-  // begitu sinyal kembali, muat ulang bagian yang gagal tanpa perlu menekan apa pun
   useEffect(() => {
     const pulih = () => reset();
     window.addEventListener("online", pulih);

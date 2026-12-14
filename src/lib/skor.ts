@@ -2,10 +2,8 @@ import { hariSejak, persen } from "./format";
 import type { Anggaran, KabarKegiatan, Kegiatan, Laporan, Verifikasi } from "./types";
 
 /**
- * Mesin "Bendera Merah" dan Skor Keterbukaan.
- * Semua aturan sengaja sederhana dan dapat dijelaskan: setiap sinyal
- * menyebut aturan yang memicunya. Sinyal bukan tuduhan, melainkan ajakan
- * untuk meminta penjelasan.
+ * Bendera merah + Skor Keterbukaan. Aturannya sengaja simpel dan tiap sinyal
+ * nyebut aturan yang memicunya. Sinyal = perlu dijelaskan, bukan tuduhan.
  */
 
 export type JenisBendera =
@@ -171,9 +169,7 @@ function formatSatuan(n: number): string {
   return "Rp" + Math.round(n).toLocaleString("id-ID");
 }
 
-// ---------------------------------------------------------------------------
-// Skor Keterbukaan (0-100), empat komponen @25
-// ---------------------------------------------------------------------------
+// --- Skor Keterbukaan (0-100), empat komponen @25 ---
 
 export type KomponenSkor = {
   kunci: "terbuka" | "bukti" | "tanggap" | "warga";

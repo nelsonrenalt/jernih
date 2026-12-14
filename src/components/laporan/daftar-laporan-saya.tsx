@@ -42,11 +42,7 @@ export function DaftarLaporanSaya() {
   );
 }
 
-/**
- * Dipasang di halaman status: bila laporan ini sudah ada di daftar perangkat,
- * datanya diperbarui dan naik ke paling atas. Laporan orang lain yang dibuka
- * lewat tautan tidak otomatis disimpan.
- */
+// kalau laporan ini udah ada di HP, datanya diupdate. laporan orang lain nggak ikut disimpan
 export function IngatLaporan({ kode, judul, desa, waktu }: { kode: string; judul: string; desa?: string; waktu: string }) {
   useEffect(() => {
     if (adaLaporan(kode)) simpanLaporan({ kode, judul, desa, waktu });

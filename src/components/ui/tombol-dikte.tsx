@@ -21,10 +21,7 @@ function kelasPengenal(): KelasPengenal | undefined {
 }
 const tanpaLangganan = () => () => {};
 
-/**
- * Ketik dengan suara: warga yang kesulitan mengetik (gangguan motorik,
- * penglihatan lemah, atau belum lancar menulis) cukup berbicara.
- */
+// ngetik pakai suara, buat yang susah ngetik
 export function TombolDikte({ onTeks }: { onTeks: (teks: string) => void }) {
   const didukung = useSyncExternalStore(tanpaLangganan, () => !!kelasPengenal(), () => false);
   const [dengar, setDengar] = useState(false);

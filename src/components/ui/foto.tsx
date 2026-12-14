@@ -11,14 +11,11 @@ type Props = {
   className?: string;
   sizes?: string;
   priority?: boolean;
-  /** foto berada di dalam tautan: tampilkan keterangan saja (tombol di dalam tautan tidak sah) */
+  // foto di dalam link: tampilkan keterangan aja (button di dalam link nggak valid)
   dalamTautan?: boolean;
 };
 
-/**
- * Foto bukti: gambar lokal (demo) maupun unggahan di Supabase Storage.
- * Bila "Hemat kuota" aktif, foto menunggu diketuk dulu.
- */
+// kalau hemat kuota aktif, foto baru dimuat setelah diketuk
 export function Foto({ src, alt, className = "", sizes = "(max-width: 768px) 100vw, 50vw", priority, dalamTautan }: Props) {
   const hemat = useHemat();
   const [izin, setIzin] = useState(false);

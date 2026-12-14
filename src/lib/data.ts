@@ -21,11 +21,7 @@ type Semua = {
   tanggapan: Tanggapan[];
 };
 
-/**
- * Seluruh data publik dalam satu tarikan, di-cache dan dibatalkan
- * setiap kali ada perubahan (revalidateTag). Untuk skala ratusan desa,
- * bagian ini dapat dipindah ke materialized view per kabupaten.
- */
+// semua data publik diambil sekali lalu di-cache, dibatalkan lewat revalidateTag
 const ambilSemua = unstable_cache(
   async (): Promise<Semua> => {
     const db = supabaseAdmin();

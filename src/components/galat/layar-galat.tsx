@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 import { TandaJernih } from "@/components/logo";
 
-/**
- * Kerangka halaman gangguan yang sama untuk 404, galat halaman, dan galat total:
- * satu ikon, judul dengan bahasa sehari-hari, penjelasan singkat apa yang terjadi,
- * dan apa yang bisa dilakukan sekarang. Tanpa istilah teknis.
- */
+/** Layout bareng buat 404 dan halaman error. */
 export function LayarGalat({
   label,
   judul,

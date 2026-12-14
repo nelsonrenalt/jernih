@@ -4,11 +4,8 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNod
 import { Moon, Sun, SlidersHorizontal, PersonStanding, Check, X, Volume2, Square } from "lucide-react";
 import { tombol } from "./tombol";
 
-/*
- * Pilihan tampilan & aksesibilitas disimpan di perangkat warga (localStorage)
- * dan diterapkan sebagai atribut di <html>. Skrip di layout menerapkannya
- * sebelum halaman tampil agar tidak berkedip.
- */
+// pilihan disimpan di localStorage lalu dipasang jadi atribut <html>.
+// layout juga masang ini sebelum render biar nggak kedip
 type Pilihan = {
   huruf: "biasa" | "besar" | "sangat-besar";
   tema: "terang" | "gelap" | "otomatis";
@@ -92,16 +89,14 @@ function langgan(cb: () => void) {
   };
 }
 const usePilihan = () => useSyncExternalStore(langgan, ambil, () => BAWAAN);
-/** true bila warga memilih "Hemat kuota": peta dan foto menunggu diketuk. */
+// true kalau hemat kuota aktif
 export const useHemat = () => usePilihan().hemat === "ya";
 const useGelap = () => {
   usePilihan();
   return useSyncExternalStore(langgan, () => document.documentElement.dataset.tema === "gelap", () => false);
 };
 
-/* ------------------------------------------------------------------------ */
-/* Bacakan halaman: suara bahasa Indonesia dari browser (tanpa server)       */
-/* ------------------------------------------------------------------------ */
+// --- bacakan halaman (Web Speech API) ---
 let sedangBicara = false;
 const pendengar = new Set<() => void>();
 const kabari = () => pendengar.forEach((f) => f());
@@ -148,7 +143,7 @@ function useBicara() {
   );
 }
 
-/** Pita kecil di bawah layar selama halaman dibacakan, agar mudah dihentikan. */
+// pita kecil selama dibacakan, buat tombol berhenti
 export function PitaBacaan() {
   const bicara = useBicara();
   if (!bicara) return null;
@@ -165,7 +160,6 @@ export function PitaBacaan() {
   );
 }
 
-/* ------------------------------------------------------------------------ */
 
 /** Tombol satu klik untuk berganti tema terang/gelap. */
 export function TombolTema() {
@@ -253,7 +247,7 @@ const KUNCI_PANEL: Record<JenisPanel, Kunci[]> = {
   akses: ["jarak", "tautan", "kontras", "warna", "gerak"],
 };
 
-/** Kembalikan pilihan milik satu panel saja; pilihan panel lain tidak tersentuh. */
+// reset pilihan satu panel aja
 function kembalikan(kunci: Kunci[]) {
   try {
     for (const k of kunci) localStorage.removeItem(`jernih-${k}`);
@@ -262,12 +256,7 @@ function kembalikan(kunci: Kunci[]) {
   window.dispatchEvent(new Event(PERISTIWA));
 }
 
-/**
- * Dua menu terpisah di kepala halaman:
- * - "Tampilan"     : selera umum (tema, ukuran huruf), untuk semua warga.
- * - "Aksesibilitas": bantuan untuk penyandang disabilitas (suara, disleksia,
- *   low vision, buta warna, gangguan vestibular).
- */
+// dua menu di header: Tampilan (tema, huruf, rupiah, hemat kuota) dan Aksesibilitas
 export function PanelTampilan() {
   return <PanelPengaturan jenis="tampilan" />;
 }

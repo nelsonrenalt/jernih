@@ -26,10 +26,7 @@ function cincin(r: number, fase: number) {
 
 const RING = [22, 28, 34, 40, 46].map((r, i) => ({ r, d: cincin(r, i * 1.3 + 0.4) }));
 
-/**
- * Skor sebagai garis kontur: setiap 20 poin "menaikkan" satu garis,
- * seperti bukit yang makin tinggi di peta topografi.
- */
+// skor digambar kayak garis kontur, tiap 20 poin nambah satu garis
 export function CincinSkor({ skor, predikat, ukuran = "sedang", className = "" }: Props) {
   const terisi = Math.max(1, Math.ceil(skor / 20));
   const warna = WARNA[predikat];

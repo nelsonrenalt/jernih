@@ -11,12 +11,11 @@ const LAPISAN = [
   { kedalaman: "Dasar", judul: "Bukti", teks: "Foto perkembangan dari desa, pengecekan warga di lokasi, dan bendera merah otomatis.", ikon: Camera },
 ];
 
-/** Profil kedalaman: alur menelusuri anggaran digambar seperti penampang batimetri. */
+/** Alur rincian anggaran, digambar kayak penampang kedalaman laut. */
 export function ProfilKedalaman() {
   const ref = useRef<HTMLOListElement>(null);
 
-  // Saat digulir, garis dasar "digambar" dari permukaan ke dasar, dan setiap
-  // lapisan menyala ketika garis sampai padanya: gulir = menyelam lebih dalam.
+  // garis dasar ikut ke-gambar pas discroll, tiap lapisan nyala waktu garisnya sampai
   useGSAP(
     () => {
       if (!bolehGerak()) return;
@@ -27,7 +26,7 @@ export function ProfilKedalaman() {
       tl.fromTo(".garis-dasar", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1 }, 0);
       gsap.utils.toArray<HTMLElement>(".lapisan", ref.current).forEach((li, i) => {
         tl.from(li.querySelector(".titik-lapis"), { scale: 0.4, autoAlpha: 0.2, duration: 0.12, ease: "back.out(2)" }, i * 0.27);
-        // teks tidak diikat ke gulir: muncul sekali lalu tetap terbaca
+        // teks cukup muncul sekali, nggak ikut scrub
         gsap.from(li.querySelector(".teks-lapis"), {
           y: 18,
           autoAlpha: 0,

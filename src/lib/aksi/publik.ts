@@ -76,7 +76,7 @@ export async function kirimLaporan(_: unknown, form: FormData): Promise<HasilAks
       .single();
     if (error?.code === "23505") continue; // kode bentrok, ulangi
     if (error || !data) return { ok: false, pesan: "Laporan gagal disimpan. Coba lagi sebentar lagi." };
-    // kontak hanya disimpan bila diisi, terenkripsi, di tabel yang tertutup untuk publik & perangkat desa
+    // kontak dienkripsi, tabelnya nggak bisa dibaca publik maupun perangkat desa
     if (masukan.kontak) {
       await db.from("laporan_kontak").insert({ laporan_id: data.id, nama: enkripsi(masukan.nama || null), kontak: enkripsi(masukan.kontak) });
     }
@@ -104,7 +104,7 @@ export async function kirimVerifikasi(_: unknown, form: FormData): Promise<Hasil
     catatan: teks(form, "catatan", 500),
   });
   if (!v.success) return { ok: false, pesan: v.error.issues[0].message };
-  // koordinat opsional, hanya untuk menghitung jarak; tidak disimpan
+  // koordinat cuma buat hitung jarak, nggak disimpan
   const lat = Number(teks(form, "lat")), lng = Number(teks(form, "lng")), akurasi = Number(teks(form, "akurasi"));
   const adaGps = teks(form, "lat") !== "" && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 
@@ -113,7 +113,7 @@ export async function kirimVerifikasi(_: unknown, form: FormData): Promise<Hasil
     return { ok: false, pesan: "Terlalu banyak pengecekan dari perangkat ini. Coba lagi nanti." };
   }
 
-  // identitas perangkat anonim: satu suara per perangkat per kegiatan
+  // satu suara per perangkat per kegiatan
   const toko = await cookies();
   let idPerangkat = toko.get("jernih-perangkat")?.value;
   if (!idPerangkat || !/^[0-9a-f-]{36}$/.test(idPerangkat)) {

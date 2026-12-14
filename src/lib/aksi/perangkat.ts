@@ -10,9 +10,7 @@ import { AKUN_DEMO } from "@/lib/demo/data";
 import { terapkanDemo } from "@/lib/demo/terapkan";
 import { cekLaju, ipHash, segarkan, teks, unggahFoto, type HasilAksi } from "./bantu";
 
-// ---------------------------------------------------------------------------
-// Masuk & keluar
-// ---------------------------------------------------------------------------
+// --- Masuk & keluar ---
 
 export async function masuk(_: unknown, form: FormData): Promise<HasilAksi> {
   const email = teks(form, "email", 120).toLowerCase();
@@ -48,9 +46,7 @@ export async function keluarGantiAkun() {
   redirect("/masuk");
 }
 
-// ---------------------------------------------------------------------------
-// Anggaran
-// ---------------------------------------------------------------------------
+// --- Anggaran ---
 
 export async function simpanRealisasi(_: unknown, form: FormData): Promise<HasilAksi> {
   const p = await wajibPerangkat();
@@ -73,16 +69,14 @@ export async function simpanRealisasi(_: unknown, form: FormData): Promise<Hasil
     const { error } = await db.from("anggaran").update({ realisasi: u.realisasi, updated_at: sekarang }).eq("id", u.id).eq("desa_id", p.desa_id);
     if (error) return { ok: false, pesan: "Gagal menyimpan. Coba lagi." };
   }
-  // tandai anggaran sebagai diperbarui meski angka tidak berubah (konfirmasi berkala)
+  // tetap ditandai diperbarui walau angkanya sama
   await db.from("anggaran").update({ updated_at: sekarang }).eq("desa_id", p.desa_id);
   await db.from("desa").update({ updated_at: sekarang }).eq("id", p.desa_id);
   segarkan("/dasbor", "/dasbor/anggaran");
   return { ok: true, pesan: ubah.length ? `${ubah.length} pos anggaran diperbarui dan langsung tampil untuk warga.` : "Data dikonfirmasi masih sama. Tanggal pembaruan disegarkan." };
 }
 
-// ---------------------------------------------------------------------------
-// Kegiatan
-// ---------------------------------------------------------------------------
+// --- Kegiatan ---
 
 const skemaKabar = z.object({
   kegiatan: z.string().uuid(),
@@ -186,7 +180,7 @@ export async function tambahKegiatan(_: unknown, form: FormData): Promise<HasilA
     .select("id")
     .single();
   if (error || !data) return { ok: false, pesan: "Gagal menambah kegiatan. Coba lagi." };
-  // kegiatan baru juga tercatat di belanja APBDes
+  // kegiatan baru ikut masuk belanja APBDes
   await db.from("anggaran").insert({
     desa_id: p.desa_id,
     jenis: "belanja",
@@ -200,9 +194,7 @@ export async function tambahKegiatan(_: unknown, form: FormData): Promise<HasilA
   return { ok: true, data: { id: data.id }, pesan: "Kegiatan baru ditambahkan dan tampil di peta desa." };
 }
 
-// ---------------------------------------------------------------------------
-// Laporan warga
-// ---------------------------------------------------------------------------
+// --- Laporan warga ---
 
 export async function tanggapiLaporan(_: unknown, form: FormData): Promise<HasilAksi> {
   const p = await wajibPerangkat();
@@ -232,9 +224,7 @@ export async function tandaiDiproses(form: FormData) {
   segarkan("/dasbor", "/dasbor/laporan");
 }
 
-// ---------------------------------------------------------------------------
-// Reset data demo
-// ---------------------------------------------------------------------------
+// --- Reset data demo ---
 
 export async function resetDemo(): Promise<HasilAksi> {
   await wajibPerangkat();

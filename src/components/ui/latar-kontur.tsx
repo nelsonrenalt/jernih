@@ -3,12 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Latar garis kontur yang bergeser pelan mengikuti kursor, dibuat setenang mungkin:
- * - Diam bila kursor diam: tidak ada gerak otomatis, kedip, putaran, atau zoom.
- * - Lapisan dekat bergeser paling jauh 14 px, lapisan jauh 5 px, diperhalus.
- *   Ada sorot lembut di bawah kursor.
- * - Mati di layar sentuh, saat latar di luar layar, bila "Matikan animasi"
- *   dipilih, atau bila HP meminta gerak dikurangi (prefers-reduced-motion).
+ * Garis kontur di hero, geser dikit ngikutin kursor + ada sorotan lembut.
+ * Diam kalau kursor diam, mati di layar sentuh / kalau animasi dimatikan.
  */
 export function LatarKontur() {
   const akar = useRef<HTMLDivElement>(null);
@@ -56,7 +52,7 @@ export function LatarKontur() {
       if (!bingkai) bingkai = requestAnimationFrame(langkah);
     };
 
-    // hentikan arus & denyut saat tidak terlihat (hemat baterai)
+    // berhenti kalau nggak kelihatan
     const io = new IntersectionObserver(([e]) => {
       terlihat = e.isIntersecting;
       el.toggleAttribute("data-diam", !terlihat);

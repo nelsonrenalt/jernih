@@ -2,11 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/**
- * "Laporan saya": daftar kode laporan yang dikirim atau dibuka dari perangkat ini,
- * supaya warga tidak perlu mengingat kode (mengenali lebih mudah daripada mengingat).
- * Hanya disimpan di perangkat (localStorage), tidak pernah dikirim ke server.
- */
+// daftar laporan yang dikirim dari HP ini (localStorage aja), biar warga nggak perlu ingat kode
 export type LaporanSaya = { kode: string; judul: string; desa?: string; waktu: string };
 
 const KUNCI = "jernih-laporan-saya";

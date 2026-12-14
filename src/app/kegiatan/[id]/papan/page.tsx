@@ -12,10 +12,7 @@ import { tombol } from "@/components/ui/tombol";
 
 export const metadata: Metadata = { title: "Papan QR kegiatan", robots: { index: false } };
 
-/**
- * Papan QR untuk ditempel di papan proyek fisik. Warga yang lewat memindai
- * kode ini dan langsung sampai ke halaman kegiatan untuk mengecek dan menilai.
- */
+/** QR buat ditempel di papan proyek, langsung ke halaman kegiatan. */
 export default async function PapanQR({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const d = await detailKegiatan(id);

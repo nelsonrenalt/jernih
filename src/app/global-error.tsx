@@ -1,9 +1,6 @@
 "use client";
 
-/**
- * Cadangan terakhir bila kerangka situs sendiri gagal dimuat.
- * Berdiri sendiri (tanpa layout, font, atau CSS situs), jadi gayanya ditulis langsung.
- */
+// dipakai kalau layout utama ikut error, jadi style-nya ditulis inline
 export default function GalatTotal({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="id">
@@ -24,7 +21,7 @@ export default function GalatTotal({ reset }: { error: Error & { digest?: string
             >
               Coba lagi
             </button>
-            {/* sengaja <a>: kerangka aplikasi sedang rusak, jadi perlu muat ulang penuh */}
+            {/* pakai <a> biasa biar reload penuh */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"

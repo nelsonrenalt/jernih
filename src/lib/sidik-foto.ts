@@ -2,10 +2,8 @@ import "server-only";
 import sharp from "sharp";
 
 /**
- * Sidik visual foto (difference hash / dHash, 64 bit).
- * Foto yang sama, walau dikompres ulang, diperkecil, atau sedikit diubah
- * kecerahannya, menghasilkan sidik yang hampir sama. Dipakai untuk mendeteksi
- * foto bukti yang dipakai ulang di kegiatan lain.
+ * dHash 64 bit. Foto yang sama walau dikompres ulang / diperkecil hasilnya hampir sama,
+ * jadi bisa nangkep foto bukti yang dipakai ulang di kegiatan lain.
  */
 export async function sidikFoto(buf: Buffer): Promise<string> {
   const px = await sharp(buf).rotate().grayscale().resize(9, 8, { fit: "fill" }).raw().toBuffer();

@@ -2,13 +2,9 @@ import { hariSejak, persen } from "./format";
 import type { Kegiatan, KabarKegiatan, Verifikasi } from "./types";
 
 /**
- * Analisis pola dengan Isolation Forest (Liu, Ting & Zhou, 2008).
- *
- * Algoritma machine learning tanpa label: setiap kegiatan diubah menjadi
- * lima angka (fitur), lalu dibangun banyak pohon acak yang memotong data.
- * Kegiatan yang polanya tidak biasa terpisah dengan sedikit potongan, sehingga
- * mendapat skor kejanggalan tinggi. Hasilnya bersifat saran untuk diperiksa,
- * bukan bendera merah dan bukan tuduhan.
+ * Isolation Forest (Liu, Ting & Zhou, 2008).
+ * Tiap kegiatan jadi 5 fitur, lalu dicari yang polanya paling beda dari yang lain.
+ * Hasilnya cuma saran untuk dicek, bukan tuduhan.
  */
 
 export type Pola = {

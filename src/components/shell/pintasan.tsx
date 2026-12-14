@@ -3,10 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-/**
- * Pintasan papan ketik untuk pengguna yang sering kembali:
- * tekan "/" untuk langsung ke kotak pencarian desa.
- */
+// tekan "/" buat langsung ke kotak cari desa
 export function Pintasan() {
   const router = useRouter();
   useEffect(() => {

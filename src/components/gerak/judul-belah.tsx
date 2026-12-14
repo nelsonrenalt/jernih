@@ -4,16 +4,10 @@ import { useRef, type ReactNode } from "react";
 import { SplitText } from "gsap/SplitText";
 import { gsap, useGSAP, bolehGerak } from "./gsap";
 
-// SplitText hanya dipakai judul beranda, jadi didaftarkan di sini saja agar
-// halaman lain tidak ikut mengunduhnya.
+// daftar di sini aja biar halaman lain nggak ikut download SplitText
 gsap.registerPlugin(SplitText);
 
-/**
- * Judul yang muncul per baris dari balik "lipatan peta" (mask per baris).
- * Teks lengkap tetap ada untuk pembaca layar (SplitText aria: "auto").
- * Sebelum skrip jalan judul disembunyikan lewat .siap-gerak; bila skrip
- * gagal, CSS menampilkannya lagi setelah 1,2 detik (tidak pernah hilang).
- */
+// judul muncul per baris. kalau JS gagal, css tetap munculin (lihat .siap-gerak)
 export function JudulBelah({ children, className = "", tunda = 0 }: { children: ReactNode; className?: string; tunda?: number }) {
   const ref = useRef<HTMLHeadingElement>(null);
 

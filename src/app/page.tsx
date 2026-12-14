@@ -27,7 +27,7 @@ export default async function Beranda() {
 
   return (
     <>
-      {/* ---------- Layar pertama ---------- */}
+      {/* hero */}
       <section className="relative overflow-hidden">
         <LatarKontur />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
@@ -55,7 +55,7 @@ export default async function Beranda() {
             </div>
           </div>
 
-          {/* Kartu survei desa contoh: mekanismenya langsung terlihat */}
+          {/* kartu contoh */}
           {contoh && kegiatanSorot && (
             <div className="muncul [animation-delay:200ms]">
               <div className="kartu-survei relative rounded-[22px] border border-line bg-surface p-5 shadow-pop sm:p-6">
@@ -117,7 +117,7 @@ export default async function Beranda() {
         ]}
       />
 
-      {/* ---------- Mengapa penting ---------- */}
+      {/* kenapa penting */}
       <section className="butir relative overflow-hidden bg-forest text-forest-ink">
         <div className="kontur-pita absolute inset-0 text-forest-ink/[0.06]" aria-hidden />
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-20 pt-24 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
@@ -144,7 +144,7 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {/* ---------- Menyelam ke inti anggaran ---------- */}
+      {/* rincian anggaran */}
       <section className="border-y border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <h2 className="max-w-2xl text-3xl font-bold tracking-[-0.02em] text-balance sm:text-[2.6rem]">
@@ -157,7 +157,7 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {/* ---------- Cara pakai ---------- */}
+      {/* cara pakai */}
       <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
         <h2 className="max-w-2xl text-3xl font-bold tracking-[-0.02em] text-balance sm:text-[2.6rem]">
           Empat langkah mengawasi dana desa
@@ -175,7 +175,7 @@ export default async function Beranda() {
         )}
       </section>
 
-      {/* ---------- Dua sisi ---------- */}
+      {/* warga & perangkat desa */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <Ungkap className="grid gap-6 md:grid-cols-2">
           <Peran
@@ -201,7 +201,7 @@ export default async function Beranda() {
         </Ungkap>
       </section>
 
-      {/* ---------- Desa yang dipantau ---------- */}
+      {/* daftar desa */}
       <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

@@ -1,7 +1,4 @@
-/**
- * Menyiapkan database: menjalankan migrasi SQL lalu mengisi data simulasi.
- * Jalankan: npm run siapkan   (membaca .env.local)
- */
+/** Siapkan database: migrasi + isi data simulasi. Jalankan `npm run siapkan`. */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
@@ -16,8 +13,7 @@ for (const k of perlu) {
   }
 }
 
-// Migrasi dijalankan bila DATABASE_URL tersedia; tanpa itu, jalankan SQL di
-// supabase/migrations lewat SQL Editor Supabase lalu ulangi skrip ini.
+// kalau DATABASE_URL kosong, jalankan SQL di supabase/migrations lewat SQL Editor dulu
 if (process.env.DATABASE_URL) {
   const folder = join(import.meta.dirname, "..", "supabase", "migrations");
   const klien = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });

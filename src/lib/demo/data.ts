@@ -1,9 +1,7 @@
 import { createHash } from "node:crypto";
 /**
- * Data simulasi untuk demo Jernih.
- * Semua nama desa dan orang di sini FIKTIF. Angka disusun mendekati
- * besaran APBDes desa di Jawa Tengah agar demo terasa nyata.
- * Tanggal dihitung relatif terhadap `sekarang` sehingga data selalu "segar".
+ * Data simulasi. Semua nama desa & orang fiktif, angkanya dibuat mirip APBDes di Jateng.
+ * Tanggal relatif dari `sekarang` biar datanya selalu kelihatan baru.
  */
 
 type Baris = Record<string, unknown>;
@@ -34,10 +32,7 @@ function acak(benih: number) {
   };
 }
 
-/**
- * ID tetap (gaya UUID v5) dari sebuah kunci: setelah data demo dikembalikan,
- * tautan yang sudah dibagikan dan QR yang sudah dicetak tetap mengarah ke kegiatan yang sama.
- */
+// id tetap dari kunci, biar link & QR yang udah dibagikan tetap valid setelah reset
 function uuid(kunci: string): string {
   const h = createHash("sha256").update("jernih-demo:" + kunci).digest("hex");
   const varian = ((parseInt(h[16], 16) & 0x3) | 0x8).toString(16);

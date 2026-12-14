@@ -33,7 +33,7 @@ export default async function HalamanMasuk() {
           </ul>
         </div>
         {perangkat ? (
-          // Sesi masih aktif: jelaskan, jangan langsung dialihkan ke dasbor
+          // masih login: kasih tahu dulu, jangan langsung lempar ke dasbor
           <div className="rounded-card border border-line bg-surface p-6 shadow-pop">
             <span className="grid size-12 place-items-center rounded-full bg-sawah-tint text-hutan">
               <UserRound className="size-6" aria-hidden />
@@ -41,7 +41,7 @@ export default async function HalamanMasuk() {
             <h2 className="mt-4 text-xl font-bold">Anda masih masuk</h2>
             <p className="mt-1 text-ink-2">
               Sebagai <strong className="text-ink">{perangkat.nama}</strong>,{" "}
-              {/* "Sekretaris Desa" + "Sukamaju" -> "Sekretaris Desa Sukamaju" */}
+              {/* jabatan kadang sudah diakhiri "Desa" */}
               {desa ? (/desa$/i.test(perangkat.jabatan) ? `${perangkat.jabatan} ${desa.nama}` : `${perangkat.jabatan} Desa ${desa.nama}`) : perangkat.jabatan}.
             </p>
             <div className="mt-5 grid gap-2">

@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 /**
- * Pita berjalan berisi fakta singkat, seperti selotip di atas lembar peta.
- * - Bisa dijeda lewat tombol (WCAG 2.2.2: konten bergerak harus bisa dihentikan),
- *   dan berhenti sendiri saat keluar layar agar hemat baterai.
- * - Saat gerak dikurangi, pita diam dan tombol jeda disembunyikan.
- * - Salinan kedua (agar putaran mulus) disembunyikan dari pembaca layar.
+ * Pita fakta jalan. Bisa dijeda (WCAG 2.2.2) dan berhenti sendiri kalau di luar layar.
+ * Salinan kedua cuma buat looping, jadi aria-hidden.
  */
 export function PitaFakta({ butir }: { butir: string[] }) {
   const akar = useRef<HTMLDivElement>(null);
