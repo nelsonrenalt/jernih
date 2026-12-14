@@ -32,7 +32,7 @@ const URUT = {
   nama: { label: "Nama (A–Z)", fn: (a: Baris, b: Baris) => a.nama.localeCompare(b.nama) },
 };
 
-export function DaftarDesa({ data, awal, fokusAwal = false }: { data: Baris[]; awal: string; fokusAwal?: boolean }) {
+export function DaftarDesa({ data, awal, fokusAwal = false, sekarang }: { data: Baris[]; awal: string; fokusAwal?: boolean; sekarang: string }) {
   const [q, setQ] = useState(awal);
   const [kec, setKec] = useState("semua");
   const [urut, setUrut] = useState<keyof typeof URUT>("skor");
@@ -132,7 +132,7 @@ export function DaftarDesa({ data, awal, fokusAwal = false }: { data: Baris[]; a
                 <CincinSkor skor={d.skor} predikat={d.predikat} ukuran="kecil" />
                 <div className="min-w-0">
                   <p className="text-lg font-bold group-hover:text-water">Desa {d.nama}</p>
-                  <p className="text-sm text-ink-2">Kec. {d.kecamatan} · diperbarui {relatif(d.diperbarui)}</p>
+                  <p className="text-sm text-ink-2">Kec. {d.kecamatan} · diperbarui {relatif(d.diperbarui, new Date(sekarang))}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5 md:hidden">
                     <LencanaPredikat predikat={d.predikat} />
                     <LencanaBendera jumlah={d.bendera} />

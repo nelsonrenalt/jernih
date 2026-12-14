@@ -33,7 +33,7 @@ export default async function HalamanDesa({ searchParams }: { searchParams: Prom
         Pilih desa untuk melihat uang masuk, kegiatan, dan pertanyaan warga. Skor keterbukaan dihitung otomatis dari
         bukti, bukan dari pengakuan.
       </p>
-      <DaftarDesa data={data} awal={q ?? ""} fokusAwal={fokus === "1"} />
+      <DaftarDesa data={data} awal={q ?? ""} fokusAwal={fokus === "1"} sekarang={new Date().toISOString()} />
     </div>
   );
 }

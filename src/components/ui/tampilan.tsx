@@ -144,6 +144,16 @@ function useBicara() {
 }
 
 // pita kecil selama dibacakan, buat tombol berhenti
+// jaga-jaga: kalau React sempat render ulang <html> (mis. hydration error),
+// atribut pilihan tampilan ikut hilang. dipasang lagi setelah halaman siap.
+export function PasangTampilan() {
+  useEffect(() => {
+    terapkan(baca());
+    window.dispatchEvent(new Event(PERISTIWA));
+  }, []);
+  return null;
+}
+
 export function PitaBacaan() {
   const bicara = useBicara();
   if (!bicara) return null;

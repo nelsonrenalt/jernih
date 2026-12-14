@@ -3,7 +3,7 @@ import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono, Spectral } from
 import { Kepala } from "@/components/shell/kepala";
 import { NavBawah } from "@/components/shell/nav-bawah";
 import { Kaki } from "@/components/shell/kaki";
-import { PitaBacaan } from "@/components/ui/tampilan";
+import { PitaBacaan, PasangTampilan } from "@/components/ui/tampilan";
 import { Pintasan } from "@/components/shell/pintasan";
 import { GulirHalus } from "@/components/gerak/gulir-halus";
 import "lenis/dist/lenis.css";
@@ -76,6 +76,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Kaki />
         <NavBawah />
         <PitaBacaan />
+        <PasangTampilan />
         <Pintasan />
         <GulirHalus />
       </body>

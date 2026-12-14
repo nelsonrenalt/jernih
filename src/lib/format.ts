@@ -51,10 +51,12 @@ const bulanPanjang = [
 
 export function tanggal(iso: string | null | undefined, panjang = false): string {
   if (!iso) return "-";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "-";
-  const b = panjang ? bulanPanjang[d.getMonth()] : bulan[d.getMonth()];
-  return `${d.getDate()} ${b} ${d.getFullYear()}`;
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "-";
+  // selalu pakai WIB, biar server (UTC) dan browser nunjukin tanggal yang sama
+  const d = new Date(t + 7 * 3_600_000);
+  const b = panjang ? bulanPanjang[d.getUTCMonth()] : bulan[d.getUTCMonth()];
+  return `${d.getUTCDate()} ${b} ${d.getUTCFullYear()}`;
 }
 
 export function hariSejak(iso: string | null | undefined, sekarang = new Date()): number {

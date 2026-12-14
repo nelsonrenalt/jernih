@@ -168,6 +168,7 @@ export default async function Beranda() {
             ringkas={unggulan.ringkas}
             kegiatan={kegiatanSorot}
             jumlahPertanyaan={unggulan.laporan.length}
+            sekarang={new Date().toISOString()}
             daftarDesa={[...semua]
               .map((d) => ({ nama: d.desa.nama, kecamatan: d.desa.kecamatan }))
               .sort((x, y) => (y.nama.startsWith("Suka") ? 1 : 0) - (x.nama.startsWith("Suka") ? 1 : 0))}

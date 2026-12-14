@@ -36,13 +36,15 @@ type Props = {
   kegiatan: KegiatanLengkap;
   jumlahPertanyaan: number;
   daftarDesa: { nama: string; kecamatan: string }[];
+  // waktu render di server, biar teks "x hari lalu" sama persis waktu hydrate
+  sekarang: string;
 };
 
 /**
  * Panduan 4 langkah pakai miniatur layar asli. Diputar sekali pas kelihatan,
  * bisa dijeda/dipilih per langkah. Kalau animasi dimatikan langsung tampil hasil akhirnya.
  */
-export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: Props) {
+export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa, sekarang }: Props) {
   const akar = useRef<HTMLDivElement>(null);
   const layar = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -194,7 +196,7 @@ export function CaraPakai({ ringkas, kegiatan, jumlahPertanyaan, daftarDesa }: P
               <div className="absolute left-0 top-0 origin-top-left" style={{ width: LEBAR, height: 460 / SKALA, transform: `scale(${SKALA})` }}>
                 <LayarBeranda daftarDesa={daftarDesa} />
                 <div className="contents [&>.mini]:invisible">
-                  <LayarDesa ringkas={ringkas} kegiatan={kegiatan} jumlahPertanyaan={jumlahPertanyaan} />
+                  <LayarDesa ringkas={ringkas} kegiatan={kegiatan} jumlahPertanyaan={jumlahPertanyaan} sekarang={sekarang} />
                   <LayarKegiatan kegiatan={kegiatan} desa={ringkas.desa.nama} />
                   <LayarCek />
                 </div>
@@ -362,7 +364,7 @@ function LayarBeranda({ daftarDesa }: { daftarDesa: { nama: string; kecamatan: s
   );
 }
 
-function LayarDesa({ ringkas, kegiatan, jumlahPertanyaan }: { ringkas: RingkasDesa; kegiatan: KegiatanLengkap; jumlahPertanyaan: number }) {
+function LayarDesa({ ringkas, kegiatan, jumlahPertanyaan, sekarang }: { ringkas: RingkasDesa; kegiatan: KegiatanLengkap; jumlahPertanyaan: number; sekarang: string }) {
   const { desa, skor } = ringkas;
   const tab: [string, number | null][] = [["Ringkasan", null], ["Kegiatan & Peta", ringkas.jumlahKegiatan], ["Pertanyaan Warga", jumlahPertanyaan]];
   return (
@@ -409,7 +411,7 @@ function LayarDesa({ ringkas, kegiatan, jumlahPertanyaan }: { ringkas: RingkasDe
             </div>
             <LegendaPeta />
             <ul className="space-y-3">
-              <BarisKegiatan k={kegiatan} />
+              <BarisKegiatan k={kegiatan} sekarang={sekarang} />
             </ul>
           </div>
         </div>

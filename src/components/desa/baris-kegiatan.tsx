@@ -9,7 +9,7 @@ import { DuaBilah } from "@/components/ui/dua-bilah";
 import { TitikLokasi } from "@/components/ui/titik";
 import { Rp } from "@/components/ui/rp";
 
-export function BarisKegiatan({ k }: { k: KegiatanLengkap }) {
+export function BarisKegiatan({ k, sekarang }: { k: KegiatanLengkap; sekarang?: string }) {
   return (
     <li>
       <Link
@@ -33,7 +33,7 @@ export function BarisKegiatan({ k }: { k: KegiatanLengkap }) {
             {k.nama}
           </h3>
           <p className="mt-0.5 text-sm text-ink-2">
-            {k.lokasi} · <Rp nilai={k.anggaran} /> · kabar terakhir {relatif(k.kabarTerakhir ?? k.updated_at)}
+            {k.lokasi} · <Rp nilai={k.anggaran} /> · kabar terakhir {relatif(k.kabarTerakhir ?? k.updated_at, sekarang ? new Date(sekarang) : undefined)}
           </p>
           {k.status !== "rencana" && (
             <div className="mt-3 max-w-lg">
