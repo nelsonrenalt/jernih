@@ -6,6 +6,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { enkripsi, samarkan } from "@/lib/privasi";
 import { jarakMeter, RADIUS_LOKASI } from "@/lib/jarak";
+import { cekKontak, cekNama, rapikanKontak } from "@/lib/validasi";
 import { buatKode, cekLaju, ipHash, segarkan, teks, unggahFoto, type HasilAksi } from "./bantu";
 
 const skemaLaporan = z.object({
@@ -17,6 +18,11 @@ const skemaLaporan = z.object({
   anonim: z.boolean(),
   nama: z.string().max(80),
   kontak: z.string().max(80),
+}).superRefine((x, ctx) => {
+  const n = x.anonim ? cekNama(x.nama, false) : cekNama(x.nama);
+  if (n) ctx.addIssue({ code: "custom", path: ["nama"], message: x.anonim || x.nama ? n : "Tulis nama Anda, atau pilih kirim tanpa nama." });
+  const k = cekKontak(x.kontak);
+  if (k) ctx.addIssue({ code: "custom", path: ["kontak"], message: k });
 });
 
 export async function kirimLaporan(_: unknown, form: FormData): Promise<HasilAksi<{ kode: string }>> {
@@ -38,9 +44,6 @@ export async function kirimLaporan(_: unknown, form: FormData): Promise<HasilAks
     const galat: Record<string, string> = {};
     for (const i of v.error.issues) galat[String(i.path[0])] ??= i.message;
     return { ok: false, pesan: "Ada isian yang perlu diperbaiki.", galat };
-  }
-  if (!masukan.anonim && masukan.nama.length < 2) {
-    return { ok: false, pesan: "Ada isian yang perlu diperbaiki.", galat: { nama: "Tulis nama Anda, atau pilih kirim tanpa nama." } };
   }
 
   const ip = await ipHash();
@@ -78,7 +81,7 @@ export async function kirimLaporan(_: unknown, form: FormData): Promise<HasilAks
     if (error || !data) return { ok: false, pesan: "Laporan gagal disimpan. Coba lagi sebentar lagi." };
     // kontak dienkripsi, tabelnya nggak bisa dibaca publik maupun perangkat desa
     if (masukan.kontak) {
-      await db.from("laporan_kontak").insert({ laporan_id: data.id, nama: enkripsi(masukan.nama || null), kontak: enkripsi(masukan.kontak) });
+      await db.from("laporan_kontak").insert({ laporan_id: data.id, nama: enkripsi(masukan.nama || null), kontak: enkripsi(rapikanKontak(masukan.kontak)) });
     }
     // retensi: kontak pelapor dihapus 90 hari setelah laporannya selesai
     const batasRetensi = new Date(Date.now() - 90 * 86_400_000).toISOString();
@@ -104,6 +107,7 @@ export async function kirimVerifikasi(_: unknown, form: FormData): Promise<Hasil
     catatan: teks(form, "catatan", 500),
   });
   if (!v.success) return { ok: false, pesan: v.error.issues[0].message };
+  if (v.data.penilaian !== "sesuai" && v.data.catatan.trim().length < 10) return { ok: false, pesan: "Ceritakan singkat apa yang tidak sesuai (minimal 10 huruf)." };
   // koordinat cuma buat hitung jarak, nggak disimpan
   const lat = Number(teks(form, "lat")), lng = Number(teks(form, "lng")), akurasi = Number(teks(form, "akurasi"));
   const adaGps = teks(form, "lat") !== "" && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;

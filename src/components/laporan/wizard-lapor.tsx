@@ -10,6 +10,7 @@ import { InputFoto } from "@/components/ui/input-foto";
 import { TombolDikte } from "@/components/ui/tombol-dikte";
 import { tombol } from "@/components/ui/tombol";
 import { hapusLaporan, simpanLaporan } from "@/lib/laporan-saya";
+import { cekKontak, cekNama, cekPanjang } from "@/lib/validasi";
 
 const POLA_PRIBADI = /[\w.+-]+@[\w-]+\.\w|(?<!\d)\d{10,16}(?!\d)|(?:\+?62|0)8[\d\s.-]{7,13}\d/;
 
@@ -59,6 +60,7 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
   const [kontak, setKontak] = useState("");
   const [cari, setCari] = useState("");
   const [galatLokal, setGalatLokal] = useState<string | null>(null);
+  const [galat, setGalat] = useState<Record<string, string>>({});
   const [drafDipakai, setDrafDipakai] = useState(false);
   const drafAwal = useSyncExternalStore(langganDraf, bacaDraf, () => "");
   const [drafDiabaikan, setDrafDiabaikan] = useState(false);
@@ -100,15 +102,38 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
     return t ? desa.filter((x) => x.nama.toLowerCase().includes(t) || x.kecamatan.toLowerCase().includes(t)) : desa;
   }, [cari, desa]);
 
+  // cek isian satu langkah, hasilnya pesan per kolom
+  function periksa(l: number): Record<string, string> {
+    const g: Record<string, string> = {};
+    const tulis = (k: string, m: string | null) => { if (m) g[k] = m; };
+    if (l === 3) {
+      tulis("judul", cekPanjang(judul, 8, "Judul", 140));
+      tulis("isi", cekPanjang(isi, 20, "Cerita", 2000));
+    }
+    if (l === 4) {
+      tulis("nama", anonim ? cekNama(nama, false) : (nama.trim() ? cekNama(nama) : "Tulis nama Anda, atau pilih kirim tanpa nama."));
+      tulis("kontak", cekKontak(kontak));
+    }
+    return g;
+  }
+
+  function cekSatu(k: "judul" | "isi" | "nama" | "kontak") {
+    const g = periksa(k === "judul" || k === "isi" ? 3 : 4);
+    setGalat((x) => { const y = { ...x }; if (g[k]) y[k] = g[k]; else delete y[k]; return y; });
+  }
+
   function lanjut() {
     setGalatLokal(null);
     if (langkah === 0 && !desaId) return setGalatLokal("Pilih desa terlebih dahulu.");
     if (langkah === 2 && !kategori) return setGalatLokal("Pilih salah satu jenis.");
-    if (langkah === 3) {
-      if (judul.trim().length < 8) return setGalatLokal("Judul terlalu singkat, tulis minimal 8 huruf.");
-      if (isi.trim().length < 20) return setGalatLokal("Ceritakan sedikit lebih banyak (minimal 20 huruf).");
+    const g = periksa(langkah);
+    setGalat(g);
+    const pertama = Object.keys(g)[0];
+    if (pertama) {
+      setGalatLokal("Ada isian yang perlu diperbaiki.");
+      requestAnimationFrame(() => document.getElementById(pertama)?.focus());
+      return;
     }
-    if (langkah === 4 && !anonim && nama.trim().length < 2) return setGalatLokal("Tulis nama Anda, atau pilih kirim tanpa nama.");
     setLangkah((l) => Math.min(LANGKAH.length - 1, l + 1));
     requestAnimationFrame(() => document.getElementById("judul-langkah")?.focus());
   }
@@ -129,8 +154,15 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
       className="mt-8"
       noValidate
       onSubmit={(e) => {
-        // cuma boleh kirim dari langkah ringkasan
-        if (langkah !== LANGKAH.length - 1) e.preventDefault();
+        // cuma boleh kirim dari langkah ringkasan, dan semua isian harus beres
+        if (langkah !== LANGKAH.length - 1) return e.preventDefault();
+        const g = { ...periksa(3), ...periksa(4) };
+        if (Object.keys(g).length) {
+          e.preventDefault();
+          setGalat(g);
+          setLangkah(g.judul || g.isi ? 3 : 4);
+          setGalatLokal("Ada isian yang perlu diperbaiki.");
+        }
       }}
     >
       <input type="hidden" name="desa" value={desaId} />
@@ -229,13 +261,14 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
           <div>
             <label htmlFor="judul" className="font-semibold">Judul singkat</label>
             <p className="text-sm text-ink-3">Satu kalimat yang merangkum. Contoh: &ldquo;Jalan RT 03 berhenti dikerjakan&rdquo;</p>
-            <input id="judul" name="judul" value={judul} onChange={(e) => setJudul(e.target.value)} maxLength={140} className="mt-1.5 h-12 w-full rounded-md border border-line-strong px-3.5 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20" aria-invalid={!!galatServer?.galat?.judul} />
-            {galatServer?.galat?.judul && <p role="alert" className="mt-1 text-sm font-semibold text-flag">{galatServer.galat.judul}</p>}
+            <input id="judul" name="judul" value={judul} required onChange={(e) => { setJudul(e.target.value); if (galat.judul) cekSatu("judul"); }} onBlur={() => judul && cekSatu("judul")} maxLength={140} className={KELAS_KOLOM} aria-invalid={!!(galat.judul || galatServer?.galat?.judul)} aria-describedby="galat-judul" />
+            <Galat id="galat-judul" pesan={galat.judul ?? galatServer?.galat?.judul} />
           </div>
           <div>
             <label htmlFor="isi" className="font-semibold">Ceritanya</label>
             <p className="text-sm text-ink-3">Apa yang Anda lihat, di mana, dan kapan.</p>
-            <textarea id="isi" name="isi" value={isi} onChange={(e) => setIsi(e.target.value)} maxLength={2000} rows={5} className="mt-1.5 w-full rounded-md border border-line-strong px-3.5 py-3 leading-relaxed focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20" aria-invalid={!!galatServer?.galat?.isi} />
+            <textarea id="isi" name="isi" value={isi} required onChange={(e) => { setIsi(e.target.value); if (galat.isi) cekSatu("isi"); }} onBlur={() => isi && cekSatu("isi")} maxLength={2000} rows={5} className={`${KELAS_KOLOM} h-auto py-3 leading-relaxed`} aria-invalid={!!(galat.isi || galatServer?.galat?.isi)} aria-describedby="galat-isi" />
+            <Galat id="galat-isi" pesan={galat.isi ?? galatServer?.galat?.isi} />
             <div className="flex flex-wrap items-start justify-between gap-2">
               <TombolDikte onTeks={(x) => setIsi((v) => (v ? `${v.trimEnd()} ${x}` : x).slice(0, 2000))} />
               <p className="mt-1 text-right text-xs text-ink-3">{isi.length}/2000 · draf tersimpan otomatis</p>
@@ -245,7 +278,6 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
             ) : (
               <p className="mt-1 text-sm text-ink-3">Tidak perlu menulis NIK atau nomor HP di sini.</p>
             )}
-            {galatServer?.galat?.isi && <p role="alert" className="text-sm font-semibold text-flag">{galatServer.galat.isi}</p>}
           </div>
           <InputFoto label="Lampirkan foto bukti" bantuan="Potret pekerjaannya, bukan wajah orang. Lokasi GPS di foto dihapus otomatis. Boleh dilewati." />
         </section>
@@ -256,7 +288,7 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
           <fieldset>
             <legend className="sr-only">Pilihan identitas</legend>
             <div className="grid gap-2 sm:grid-cols-2">
-              <PilihanBesar nama="pilih-anonim" terpilih={anonim} onPilih={() => setAnonim(true)}>
+              <PilihanBesar nama="pilih-anonim" terpilih={anonim} onPilih={() => { setAnonim(true); setGalat((x) => { const y = { ...x }; delete y.nama; return y; }); }}>
                 <ShieldCheck className="size-6 shrink-0 text-ok" aria-hidden />
                 <span><span className="block font-bold">Kirim tanpa nama</span><span className="text-sm text-ink-2">Tampil sebagai &ldquo;Warga&rdquo;. Disarankan jika Anda khawatir.</span></span>
               </PilihanBesar>
@@ -270,12 +302,14 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
             <label htmlFor="nama" className="font-semibold">
               Nama {anonim && <span className="text-sm font-normal text-ink-3">(boleh dikosongkan, tidak ditampilkan)</span>}
             </label>
-            <input id="nama" name="nama" value={nama} onChange={(e) => setNama(e.target.value)} maxLength={80} autoComplete="name" className="mt-1.5 h-12 w-full rounded-md border border-line-strong px-3.5 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20" />
+            <input id="nama" name="nama" value={nama} onChange={(e) => { setNama(e.target.value); if (galat.nama) cekSatu("nama"); }} onBlur={() => cekSatu("nama")} maxLength={80} autoComplete="name" required={!anonim} className={KELAS_KOLOM} aria-invalid={!!(galat.nama || galatServer?.galat?.nama)} aria-describedby="galat-nama" />
+            <Galat id="galat-nama" pesan={galat.nama ?? galatServer?.galat?.nama} />
           </div>
           <div>
             <label htmlFor="kontak" className="font-semibold">Nomor HP atau email <span className="text-sm font-normal text-ink-3">(boleh dikosongkan)</span></label>
             <p className="text-sm text-ink-3">Disimpan terkunci (terenkripsi), tidak pernah ditampilkan ke siapa pun termasuk perangkat desa, dan dihapus 90 hari setelah laporan selesai. <Link href="/privasi" className="font-semibold text-water underline">Kebijakan privasi</Link></p>
-            <input id="kontak" name="kontak" value={kontak} onChange={(e) => setKontak(e.target.value)} maxLength={80} inputMode="email" className="mt-1.5 h-12 w-full rounded-md border border-line-strong px-3.5 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20" />
+            <input id="kontak" name="kontak" value={kontak} onChange={(e) => { setKontak(e.target.value); if (galat.kontak) cekSatu("kontak"); }} onBlur={() => cekSatu("kontak")} maxLength={80} inputMode="email" autoComplete="off" placeholder="Contoh: 0812 3456 7890 atau nama@gmail.com" className={KELAS_KOLOM} aria-invalid={!!(galat.kontak || galatServer?.galat?.kontak)} aria-describedby="galat-kontak" />
+            <Galat id="galat-kontak" pesan={galat.kontak ?? galatServer?.galat?.kontak} />
           </div>
         </section>
 
@@ -320,6 +354,13 @@ export function WizardLapor({ desa, awalDesaId, awalKegiatanId }: { desa: OpsiDe
       </div>
     </form>
   );
+}
+
+const KELAS_KOLOM = "mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20 aria-[invalid=true]:border-flag aria-[invalid=true]:bg-flag-tint/40";
+
+function Galat({ id, pesan }: { id: string; pesan?: string }) {
+  if (!pesan) return <span id={id} hidden />;
+  return <p id={id} role="alert" className="mt-1 text-sm font-semibold text-flag">{pesan}</p>;
 }
 
 function PilihanBesar({ nama, terpilih, onPilih, children }: { nama: string; terpilih: boolean; onPilih: () => void; children: React.ReactNode }) {
