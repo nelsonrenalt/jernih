@@ -8,6 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { wajibPerangkat } from "@/lib/sesi";
 import { AKUN_DEMO } from "@/lib/demo/data";
 import { terapkanDemo } from "@/lib/demo/terapkan";
+import { cekEmail, cekTanggalNanti } from "@/lib/validasi";
 import { cekLaju, ipHash, segarkan, teks, unggahFoto, type HasilAksi } from "./bantu";
 
 // --- Masuk & keluar ---
@@ -16,6 +17,8 @@ export async function masuk(_: unknown, form: FormData): Promise<HasilAksi> {
   const email = teks(form, "email", 120).toLowerCase();
   const sandi = String(form.get("sandi") ?? "");
   if (!email || !sandi) return { ok: false, pesan: "Isi email dan kata sandi." };
+  const salahEmail = cekEmail(email);
+  if (salahEmail) return { ok: false, pesan: salahEmail };
   const ip = await ipHash();
   if (!(await cekLaju(`masuk:${ip}`, 10, 15))) return { ok: false, pesan: "Terlalu banyak percobaan. Tunggu 15 menit." };
   const sb = await supabaseSesi();
@@ -132,8 +135,8 @@ const skemaKegiatan = z.object({
   bidang: z.coerce.number().int().min(1).max(5),
   lokasi: z.string().min(3, "Isi lokasi kegiatan.").max(140),
   deskripsi: z.string().max(800),
-  anggaran: z.coerce.number().int().min(100_000, "Anggaran minimal Rp100.000."),
-  volume: z.coerce.number().min(0).optional(),
+  anggaran: z.coerce.number().int().min(100_000, "Anggaran minimal Rp100.000.").max(10_000_000_000, "Anggaran terlalu besar, periksa lagi angkanya."),
+  volume: z.coerce.number({ message: "Volume hanya boleh berisi angka." }).positive("Volume harus lebih dari 0.").optional(),
   satuan: z.string().max(12),
   jenis_standar: z.string().max(40),
   target_selesai: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pilih tanggal target selesai."),
@@ -155,6 +158,8 @@ export async function tambahKegiatan(_: unknown, form: FormData): Promise<HasilA
     pelaksana: teks(form, "pelaksana", 80),
   });
   if (!v.success) return { ok: false, pesan: v.error.issues[0].message };
+  const tgl = cekTanggalNanti(v.data.target_selesai, "Target selesai");
+  if (tgl) return { ok: false, pesan: tgl };
   const db = supabaseAdmin();
   const { data: desa } = await db.from("desa").select("lat,lng,nama").eq("id", p.desa_id).single();
   const lat = Number(teks(form, "lat")) || (desa ? desa.lat + (Math.random() - 0.5) / 200 : null);

@@ -8,6 +8,8 @@ import { KATEGORI_LAPORAN } from "@/lib/istilah";
 import { hariSejak, relatif } from "@/lib/format";
 import { LencanaStatusLaporan } from "@/components/ui/lencana";
 import { tombol } from "@/components/ui/tombol";
+import { useGalatForm } from "@/components/ui/galat-form";
+import { cekPanjang } from "@/lib/validasi";
 
 type L = Laporan & { tanggapan: Tanggapan[] };
 
@@ -32,6 +34,7 @@ export function KelolaLaporan({ laporan }: { laporan: L[] }) {
 
 function ItemLaporan({ l }: { l: L }) {
   const [hasil, aksi, sedang] = useActionState(tanggapiLaporan, null);
+  const v = useGalatForm((f) => ({ isi: cekPanjang(String(f.get("isi")), 15, "Jawaban", 1500) }), `${l.id}-`);
   const lama = hariSejak(l.created_at);
   return (
     <li className={`rounded-card border bg-surface p-4 shadow-card sm:p-5 ${!l.ditanggapi_at && lama > 7 ? "border-warn/40" : "border-line"}`}>
@@ -49,10 +52,11 @@ function ItemLaporan({ l }: { l: L }) {
       {hasil?.ok ? (
         <p role="status" className="mt-3 font-semibold text-ok">{hasil.pesan}</p>
       ) : (
-        <form action={aksi} className="mt-4 space-y-3">
+        <form action={aksi} noValidate onSubmit={v.onSubmit} className="mt-4 space-y-3">
           <input type="hidden" name="laporan" value={l.id} />
           <label htmlFor={`j-${l.id}`} className="font-semibold">{l.tanggapan.length ? "Tambah jawaban" : "Jawaban Anda"}</label>
-          <textarea id={`j-${l.id}`} name="isi" rows={3} required minLength={15} placeholder="Jelaskan dengan bahasa sederhana. Sertakan langkah yang akan atau sudah dilakukan." className="w-full rounded-md border border-line-strong px-3 py-2.5 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20" />
+          <textarea id={`j-${l.id}`} name="isi" rows={3} required minLength={15} {...v.kolom("isi")} placeholder="Jelaskan dengan bahasa sederhana. Sertakan langkah yang akan atau sudah dilakukan." className="w-full rounded-md border border-line-strong px-3 py-2.5 focus:border-water focus:outline-none focus:ring-3 focus:ring-water/20 aria-[invalid=true]:border-flag" />
+          {v.pesan("isi")}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="selesai" value="ya" className="size-4 accent-[var(--hutan)]" /> Tandai masalah sudah selesai</label>
           {hasil && !hasil.ok && <p role="alert" className="font-semibold text-flag">{hasil.pesan}</p>}
           <div className="flex flex-wrap gap-2">
