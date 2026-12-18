@@ -28,7 +28,7 @@ export default async function Beranda() {
   return (
     <>
       {/* hero */}
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-x-clip has-[[role=listbox]]:z-20">
         <LatarKontur />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
           <div>
@@ -39,7 +39,7 @@ export default async function Beranda() {
               Lihat berapa dana yang diterima desa, dipakai untuk apa, dan apakah pekerjaannya benar-benar ada. Cek
               buktinya sendiri, lalu bertanya tanpa takut.
             </p>
-            <div className="muncul mt-8 max-w-xl [animation-delay:350ms]">
+            <div className="muncul relative z-20 mt-8 max-w-xl [animation-delay:350ms]">
               <CariDesaCepat desa={semua.map((d) => ({ slug: d.desa.slug, nama: d.desa.nama, kecamatan: d.desa.kecamatan }))} />
             </div>
             <div className="muncul mt-4 grid grid-cols-2 gap-2 [animation-delay:450ms] sm:mt-5 sm:flex sm:flex-wrap sm:items-center">
